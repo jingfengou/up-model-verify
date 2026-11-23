@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+/data/
+/weights/
+/outputs/
+*.pth
+*.pt
+*.onnx
+*.tar.gz
+.env

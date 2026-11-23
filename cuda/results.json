@@ -1,0 +1,74 @@
+{
+  "resnet50": {
+    "status": "training",
+    "archive_root": "a100-afs",
+    "run": "live/resnet50/nvidia-up-a100-35441"
+  },
+  "yolox-s": {
+    "status": "verified",
+    "score": 40.43448531575921,
+    "ap50": 59.290830547392204,
+    "images": 5000,
+    "archive_root": "a800-aoss",
+    "run": "runs/yolox-s/nvidia-up-a800-35803/20261124-01",
+    "checkpoint": "formal/weights/epoch-292.pth",
+    "checkpoint_sha256": "6a72882884b2ed11bdbd7a7945bf2c7d8fa990f5143408105048615ff429b610",
+    "evaluation": "formal/comparison.json",
+    "evaluation_sha256": "964cc581bd2f4a96d61094329b8989f287585052277760b8c062ea8b3fce09e8",
+    "training_recipe": "formal/recipe.json",
+    "last_checkpoint": "formal/weights/epoch-300.pth",
+    "last_checkpoint_sha256": "5e062dee9b3dbef11c8a280c8779ce38dc4ef0ca0e66ce5caf26386f10fb118c",
+    "last_score": 40.44101413072817
+  },
+  "yolo26s-detect": {
+    "status": "verified",
+    "score": 47.30959801551893,
+    "ap50": 64.0684282455034,
+    "images": 5000,
+    "archive_root": "a100-aoss",
+    "run": "runs/yolo26s-detect/nvidia-up-a100-35444/20261123-01",
+    "checkpoint": "checkpoints/ckpt_best.pth",
+    "checkpoint_sha256": "31f21b725eafbeb1b3ac2abf6e778a10d03c5bb04677b7db2c5df1aa7524dc50",
+    "evaluation": "../evaluation-20261123-01/latest/audit.json",
+    "evaluation_sha256": "2745904267d8297f089ccb554713913fe098d7acd881a2be205201cdb80b8533",
+    "evaluation_config": "../evaluation-20261123-01/latest/checkpoints/running_config.json",
+    "predictions": "../evaluation-20261123-01/latest/results/predictions.json",
+    "predictions_sha256": "a119a43629ba91c6b991cc63409aa548cd07127314c535f8efeb40afc9d17c3d",
+    "checkpoint_equivalence": "../evaluation-20261123-01/latest/checkpoint-equivalence.json",
+    "method": "Offline COCOeval on full last-checkpoint predictions. Best and last model and EMA tensors match."
+  },
+  "yolo26s-classify": {
+    "status": "verified",
+    "score": 75.232,
+    "top5": 92.280,
+    "images": 50000,
+    "archive_root": "a100-aoss",
+    "run": "runs/yolo26s-classify/nvidia-up-a100-35441/20261123-01",
+    "checkpoint": "weights/ckpt_best.pth",
+    "checkpoint_sha256": "eb18c93240e880af95ef398cf8a6edcf6ee1e23cedb78b9efc93f0a545811f43",
+    "evaluation": "validate-best.log",
+    "evaluation_sha256": "c4ca6790c69e6876634df789a3997338fd2a4ca0f24bcf763a0b5a18be4eb00a",
+    "evaluation_config": "validate-best.yaml",
+    "raw_metrics": {
+      "metrics/accuracy_top1": 0.75232,
+      "metrics/accuracy_top5": 0.9228
+    }
+  },
+  "detr-r50": {
+    "status": "verified",
+    "score": 39.51427333822512,
+    "ap50": 60.52198866858358,
+    "images": 5000,
+    "archive_root": "a800-aoss",
+    "run": "runs/detr-r50/nvidia-up-a800-35807/20261123-01",
+    "checkpoint": "weights/ckpt_best.pth",
+    "checkpoint_sha256": "b539705c9829693b9b798923a90adfe80073456c89aec5cc2475c70e85bc695e",
+    "evaluation": "validate-best.log",
+    "evaluation_sha256": "ed5c0d6dbaf3b9e85cadc8739953cf65e5a314e78ff13c0803a0a2744f0832a2",
+    "evaluation_config": "validate-best.yaml",
+    "raw_metrics": {
+      "bbox.AP": 0.3951427333822512,
+      "bbox.AP50": 0.6052198866858358
+    }
+  }
+}

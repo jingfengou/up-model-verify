@@ -1,0 +1,42 @@
+{
+  "resnet50": {
+    "model": "ResNet50",
+    "dataset": "ImageNet-1K · Top-1",
+    "images": 50000,
+    "unit": "percent",
+    "score": 75.3,
+    "recipe": "BS 256，SGD / 0.1，224 中心裁剪，最多 600,000 步"
+  },
+  "yolox-s": {
+    "model": "YOLOX-S",
+    "dataset": "COCO · AP50:95",
+    "images": 5000,
+    "unit": "AP",
+    "score": 40.5,
+    "recipe": "BS 64，Nesterov SGD / 0.01，300 轮，AMP"
+  },
+  "yolo26s-detect": {
+    "model": "YOLO26s 检测",
+    "dataset": "COCO · 端到端 AP50:95",
+    "images": 5000,
+    "unit": "AP",
+    "score": 47.8,
+    "recipe": "BS 128，MuSGD / 0.00038，Objects365v1 权重经 COCO 微调 70 轮，AMP"
+  },
+  "yolo26s-classify": {
+    "model": "YOLO26s 分类",
+    "dataset": "ImageNet-1K · Top-1",
+    "images": 50000,
+    "unit": "percent",
+    "score": 76.0,
+    "recipe": "BS 256，MuSGD / 0.1，200 轮，AMP"
+  },
+  "detr-r50": {
+    "model": "DETR R50",
+    "dataset": "COCO · AP50:95",
+    "images": 5000,
+    "unit": "AP",
+    "score": 39.5,
+    "recipe": "BS 32，AdamW / 1e-4（骨干 1e-5），150 轮，FP32"
+  }
+}

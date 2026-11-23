@@ -1,0 +1,64 @@
+{
+  "resnet50": {
+    "status": "unavailable"
+  },
+  "yolox-s": {
+    "status": "paused",
+    "completed_epochs": 40,
+    "archive_root": "a800-aoss",
+    "run": "snapshots/yolox-s/megvii-source-a800-35807/20261123-01"
+  },
+  "yolo26s-detect": {
+    "status": "verified",
+    "score": 47.30835722015356,
+    "last_score": 47.30300869105574,
+    "ap50": 63.969532786406205,
+    "images": 5000,
+    "archive_root": "a100-aoss",
+    "run": "runs/yolo26s-detect/ultralytics-source-a100-35444/20261123-01",
+    "checkpoint": "job/formal/weights/best.pt",
+    "checkpoint_sha256": "16a97e6b52e3544e1e98ea647b37b05b8fbe03e45c3abe0f5abdb942386a88f2",
+    "evaluation": "job/evaluation.json",
+    "evaluation_sha256": "766bf02deeb56ec1e2650f4c6ea1b92284b0e55c689de358d4bb9868d9f5b8dd",
+    "evaluation_config": "job/coco.yaml",
+    "predictions": "job/independent/best/predictions.json",
+    "predictions_sha256": "046d23a0fa91ebdf8ed701147dff978ebfc77206a94502fe0c74ce45869e901e",
+    "annotations": "data/instances_val2017.json",
+    "annotations_sha256": "e8c7f7908f1d7278341fae127d0da654f102f11bd7b21d8aeefa635b8c810b6f",
+    "source_revision": "557e95b99c24c5b0d4eb5973d5d54a20a799566a",
+    "method": "The pinned Ultralytics COCO evaluator and pycocotools gave identical AP."
+  },
+  "yolo26s-classify": {
+    "status": "verified",
+    "score": 75.22199749946594,
+    "top5": 92.26800203323364,
+    "images": 50000,
+    "archive_root": "a100-aoss",
+    "run": "runs/yolo26s-classify/ultralytics-source-a100-35444/20261123-01",
+    "checkpoint": "formal/weights/best.pt",
+    "checkpoint_sha256": "caec6912559a0a67e63d72f6186a4d95e036ed1990d794efaea713177b18b0e1",
+    "evaluation": "best-independent.json",
+    "evaluation_sha256": "708f022b5441693beba62ccdabede9127753a61f3fe412f8af6a3f50d46e43cc",
+    "source_revision": "v8.4.0",
+    "raw_metrics": {
+      "metrics/accuracy_top1": 0.7522199749946594,
+      "metrics/accuracy_top5": 0.9226800203323364
+    }
+  },
+  "detr-r50": {
+    "status": "verified",
+    "score": 39.819412523702596,
+    "ap50": 60.5419711837246,
+    "images": 5000,
+    "archive_root": "a800-aoss",
+    "run": "runs/detr-r50/meta-source-a800-35807/20261123-01",
+    "checkpoint": "formal/checkpoint.pth",
+    "checkpoint_sha256": "ba24d22e47ffc85ee54e98038ef44fa7f2a08fc534e038f426368004c9eb8c06",
+    "evaluation": "final-validation.log",
+    "evaluation_sha256": "b4685a774c10d225c4495f3e2b955aafecd8c2352bfc044e36c2631664af0f16",
+    "coco_evaluator_state": "independent/eval.pth",
+    "coco_evaluator_state_sha256": "f5792422140f27eef282ff6805944505c0f4591bffc7ee25188aa314454ea9c3",
+    "training_recipe": "recipe.json",
+    "method": "Independent DETR COCOeval state, using area=all and maxDets=100. AP agrees with the final training log."
+  }
+}

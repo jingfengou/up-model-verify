@@ -1,0 +1,19 @@
+# 官方配置与实跑对齐
+
+| 模型 | 数据集与任务 | 全局 BS | 优化器及学习率 | 步数或轮数 | 其他设置与出处 |
+| --- | --- | --- | --- | --- | --- |
+| ResNet50 | ImageNet-1K 分类 | 256（8×32） | SGD，初始 0.1，误差趋平时 ×0.1，动量 0.9，权重衰减 1e-4 | 最多 600,000 步（约 120 轮） | He 初始化，短边随机缩放至 256–480，224 随机裁剪。发布权重重估 BN，验证使用 224 单中心裁剪。公开资料未给出精确停止步数、数值精度和种子。[论文 §3.4](https://arxiv.org/html/1512.03385#S3.SS4) · [MSRA 结果和训练曲线](https://github.com/KaimingHe/deep-residual-networks#results) |
+| YOLOX-S | COCO 2017 检测 | 64 | Nesterov SGD，目标 0.01，5 轮 warmup，余弦调度 | 300 轮 | AMP FP16，多尺度、Mosaic/MixUp、EMA，验证 640。[Megvii 基准](https://github.com/Megvii-BaseDetection/YOLOX#benchmark) · [实验配置](https://github.com/Megvii-BaseDetection/YOLOX/blob/98e6a207c7b3788128e0deb9a5033a338314daf5/yolox/exp/yolox_base.py) |
+| YOLO26s 检测 | Objects365v1 → COCO 2017 检测 | 128 | MuSGD，预训练 0.01，微调 0.00038 | 150 轮预训练 + 70 轮微调 | 640，COCO 微调 AMP，seed 0，端到端评估。[官方训练配方](https://docs.ultralytics.com/guides/yolo26-training-recipe/) · [v8.4.0 发布指标](https://github.com/ultralytics/ultralytics/blob/v8.4.0/docs/en/models/yolo26.md#performance-metrics) |
+| YOLO26s 分类 | ImageNet-1K 分类 | 256 | MuSGD，初始 0.1，余弦调度 | 200 轮 | 224，AMP，seed 0，确定性模式。[论文表 S1](https://arxiv.org/html/2606.03748v1#S1.T1) · [发布权重和参数](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26s-cls.pt) |
+| DETR R50 | COCO 2017 检测 | 32（8×4） | AdamW，主网络 1e-4，骨干 1e-5，第 100 轮后 ×0.1 | 150 轮 | FP32，ImageNet 预训练骨干，FrozenBN，梯度裁剪 0.1，seed 42 + rank。[Meta 训练说明](https://github.com/facebookresearch/detr#training) · [作者训练记录](https://gist.github.com/szagoruyko/b4c3b2c3627294fc369b899987385a3f) · [全局 BS](https://github.com/facebookresearch/detr/issues/61#issuecomment-640496198) |
+
+**实际配方。** 所有组按官方全局 batch 对齐。每卡 batch、卡数以及各自的恢复位置记录在 AFS/AOSS 的运行配置中。
+
+- **ResNet50** 用 MSRA 公开训练曲线重建。计划 92 轮，共 460,368 步，在第 30、60 轮后固定降 LR。NVIDIA 使用 2×128，C500 从 1×256 扩至 2×128。各组以 32 张图一组计算 BN，采用 FP32。正式对比需使用重估 BN 后的候选权重。
+- **YOLOX-S** 改版 UP 基于 Megvii `98e6a207`，作者源码复跑基于 `419778480`。NVIDIA 为 4×16，C500 从 2×32 扩至 4×16。普通 BN 在各卡独立计算。改版 UP 基础 seed 为 131，Megvii 源码采用默认 seed。最佳 EMA 由训练内 AP 选出，随后独立复验。
+- **YOLO26s 检测** 三组均为 4×32，从同一份发布的 `yolo26s-objv1-150.pt` 开始执行 COCO 微调。Ultralytics 基准源码为 `557e95b99c24c5b0d4eb5973d5d54a20a799566a`。NVIDIA 改版 UP 从第 7 轮检查点接力，数据 worker 随机状态重新建立。
+- **YOLO26s 分类** 三组均为 4×64。复跑和改版组件使用 Ultralytics `v8.4.0` 的 MuSGD，Muon/SGD 混合系数为 0.5/0.5。发布权重记录的版本是 `8.3.100`，发布训练的实际优化器分组和混合系数未提供。作者源码复跑从第 191 轮接力到第 200 轮。
+- **DETR R50** 三组实跑均为 4×8。改版 UP 的验证为每卡 2 张，Meta 源码为每卡 8 张。统一验证 batch 的配对测试仍待补。
+
+主表使用模型作者的发布基准。此前原版 UP 的 ResNet50 76.76% 和 YOLOX-S 40.4 AP 属于不同训练配方，相关实验保存在历史归档。[归档索引](artifacts.md)

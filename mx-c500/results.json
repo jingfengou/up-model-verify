@@ -1,0 +1,65 @@
+{
+  "resnet50": {
+    "status": "training",
+    "archive_root": "c500-afs",
+    "run": "live/resnet50/c500-up"
+  },
+  "yolox-s": {
+    "status": "training",
+    "archive_root": "c500-afs",
+    "run": "live/yolox-s/c500-up"
+  },
+  "yolo26s-detect": {
+    "status": "verified",
+    "score": 47.037,
+    "ap50": 63.492,
+    "images": 5000,
+    "archive_root": "c500-afs",
+    "run": "runs/yolo26s-detect/c500-up/20261123-01",
+    "checkpoint": "jobs/yolo26s_detect/checkpoints/ckpt_best.pth",
+    "checkpoint_sha256": "5756cfabf4c29a830aa09e7b118d7531bfcba68d8045755d8200a1f3369917e3",
+    "evaluation": "yolo26s_detect-final-evaluation-best.log",
+    "evaluation_sha256": "ecf3154be1259b82bc975f43f22435cbc0b00c037258b412593367f6aa7c33cf",
+    "evaluation_config": "jobs/yolo26s_detect/final-evaluation-best/checkpoints/running_config.json",
+    "predictions": "jobs/yolo26s_detect/final-evaluation-best/results/predictions.json",
+    "predictions_sha256": "440adf4f5aa77bd5338f727bd84f06bf5c05021898cb9c548773b86e126b5b64",
+    "raw_metrics": {
+      "metrics/mAP50(B)": 0.63492,
+      "metrics/mAP50-95(B)": 0.47037
+    }
+  },
+  "yolo26s-classify": {
+    "status": "verified",
+    "score": 75.172,
+    "top5": 92.396,
+    "images": 50000,
+    "archive_root": "c500-afs",
+    "run": "runs/yolo26s-classify/c500-up/20261123-01",
+    "checkpoint": "weights/ckpt_best.pth",
+    "checkpoint_sha256": "d173345193419a35d07ede37aa88b8582f8c3c0f2f4e0a661b4ca24d55621f3e",
+    "evaluation": "validation_best.log",
+    "evaluation_sha256": "92b6fb0832ff17f003a656d5c0923393bb1c62563974e58e0dec81b6373b686b",
+    "evaluation_config": "test-best.yaml",
+    "raw_metrics": {
+      "metrics/accuracy_top1": 0.75172,
+      "metrics/accuracy_top5": 0.92396
+    }
+  },
+  "detr-r50": {
+    "status": "verified",
+    "score": 39.627878863427274,
+    "ap50": 60.53775672619804,
+    "images": 5000,
+    "archive_root": "c500-afs",
+    "run": "runs/detr-r50/c500-up/20261123-01",
+    "checkpoint": "weights/ckpt_best.pth",
+    "checkpoint_sha256": "dc3c19fcab8e926a04cd56d1daa4ac443503d95c2792860f94f18257d098fd4d",
+    "evaluation": "validation_best.log",
+    "evaluation_sha256": "305ce8e948d8e5fd0b14e340b539c0f0e8d9a61fa5afb7c9d973aed64b8dc69e",
+    "evaluation_config": "test-best.yaml",
+    "raw_metrics": {
+      "bbox.AP": 0.39627878863427274,
+      "bbox.AP50": 0.6053775672619804
+    }
+  }
+}
