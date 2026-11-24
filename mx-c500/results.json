@@ -1,19 +1,22 @@
 {
   "resnet50": {
     "status": "verified",
-    "score": 72.336,
-    "top5": 90.492,
+    "score": 72.512,
+    "top5": 90.460,
     "images": 50000,
     "archive_root": "c500-afs",
-    "run": "runs/resnet50/c500-up/20261124-01",
-    "checkpoint": "formal/weights/final-recalibrated.pth",
-    "checkpoint_sha256": "5e86e9974dc891b46b147b7e84adbec1ca5628674da07b92bb889e5d88111b6f",
-    "checkpoint_selection": "final_bn_recalibrated",
-    "evaluation": "formal/comparison.json",
-    "evaluation_sha256": "e0bebb63817950ac6fc4fc9bd6f8b2e80cda1ebca83ebb24342b7b60a9b4cdd7",
-    "training_recipe": "formal/recipe.json",
-    "resume_checkpoint": "formal/weights/epoch-092.pth",
-    "resume_checkpoint_sha256": "b8a505e431459e506b1fcafbe5833771046f08c8d9ce02cf03eca18674f638cc"
+    "run": "runs/resnet50/c500-up/20261124-02",
+    "best_epoch": 79,
+    "candidates_evaluated": 92,
+    "evaluation_device": "MetaX C500",
+    "checkpoint": "weights/best-recalibrated.pth",
+    "checkpoint_sha256": "8e635ad2ff07fb3f633ed703437257f856617ba95ea8ba15f69d062cd904e9bd",
+    "checkpoint_selection": "best_top1_after_bn_recalibration",
+    "evaluation": "evaluation.json",
+    "evaluation_sha256": "7f85525bb75a1c38106b0c28034d20155126b593e7f2e5e79db09c34db73dc9a",
+    "training_recipe": "recipe.json",
+    "resume_checkpoint": "weights/epoch-079.pth",
+    "resume_checkpoint_sha256": "62dd4e6c7033be405d16131a7f0be05404e6d52b7b5218ba1152be666ec8523e"
   },
   "yolox-s": {
     "status": "verified",

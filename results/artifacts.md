@@ -35,6 +35,8 @@ sha256sum "$WEIGHTS" "$PREDICTIONS"
 
 两端 ResNet50 的末轮 BN 重估权重、可续训权重、日志和评估分别归档于 A100 个人 AOSS 的 `runs/resnet50/nvidia-up-a100-35441/20261124-01` 和 C500 个人 AFS 的 `runs/resnet50/c500-up/20261124-01`。C500 YOLOX-S 的第 293 轮最佳权重、第 300 轮权重和评估归档于 `runs/yolox-s/c500-up/20261124-01`。三个目录均附训练配置、执行记录和已回读校验的 `archive.json` 文件清单。
 
+ResNet50 的统一 BN 复验归档位于 A100 个人 AOSS 的 `runs/resnet50/nvidia-up-a100-35441/20261124-02` 和 C500 个人 AFS 的 `runs/resnet50/c500-up/20261124-02`。每个目录包含 92 条逐轮结果、最佳 BN 重估权重、对应的可续训权重、训练配置和复验源码。`evaluation.json` 记录共同的 BN 和验证设置，`archive.json` 可用于回读校验。
+
 后续 Megvii 多卡续跑将上表的源码快照解包到独立工作目录，将 `datasets/COCO` 绑定到当前节点的数据目录，再通过原生 `tools/train.py` 使用原运行的实验配置和恢复 checkpoint。输出写到新的 AFS 目录。快照中的 COCO C++ 扩展由 rank 0 独立加载，预编译扩展缺失时可在该 rank 的本地缓存中编译。
 
 在解包后的 Megvii 源码根目录运行 [COCO 扩展回归脚本](../author-source/compat/check_yolox_cocoeval.py)。`VERIFY` 指向本仓库根目录，`EMPTY_CACHE` 指向本机新建的空目录。回归从单图 COCO 评估进入一次分布式反传和优化器更新。使用两张已分配的 NVIDIA GPU 时，将 `--backend gloo` 改为 `--backend nccl` 并按分配设置 `CUDA_VISIBLE_DEVICES`。检测已安装到 `yolox.layers` 的扩展时追加 `--preinstalled`。

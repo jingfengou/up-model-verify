@@ -1,19 +1,22 @@
 {
   "resnet50": {
     "status": "verified",
-    "score": 72.518,
-    "top5": 90.264,
+    "score": 72.720,
+    "top5": 90.440,
     "images": 50000,
     "archive_root": "a100-aoss",
-    "run": "runs/resnet50/nvidia-up-a100-35441/20261124-01",
-    "checkpoint": "formal/weights/final-recalibrated.pth",
-    "checkpoint_sha256": "aafecb7f52bea0e340f537ac1e9400c25f1554c209a182d49ae8f859e78319e0",
-    "checkpoint_selection": "final_bn_recalibrated",
-    "evaluation": "formal/comparison.json",
-    "evaluation_sha256": "46acfc81956fdbc6f4505deb79a0e0ba329c1e318610e30268220fe9856e0066",
-    "training_recipe": "formal/recipe.json",
-    "resume_checkpoint": "formal/weights/epoch-092.pth",
-    "resume_checkpoint_sha256": "9cbe35878e2fffcd4f383a98e84237b4c5d75b6b7b5c4f8b713d055736716617"
+    "run": "runs/resnet50/nvidia-up-a100-35441/20261124-02",
+    "best_epoch": 76,
+    "candidates_evaluated": 92,
+    "evaluation_device": "MetaX C500",
+    "checkpoint": "weights/best-recalibrated.pth",
+    "checkpoint_sha256": "3559098c4f29c39d5db76f6fc7d516d1de82777744342c2d27e4eb56ed1d19af",
+    "checkpoint_selection": "best_top1_after_bn_recalibration",
+    "evaluation": "evaluation.json",
+    "evaluation_sha256": "d7c5067de3095bc780275c4ff5e53b7d80b7d5f67262213a18e62a9826092ff5",
+    "training_recipe": "recipe.json",
+    "resume_checkpoint": "weights/epoch-076.pth",
+    "resume_checkpoint_sha256": "8075edf46c70f1eb3c0919724437b65334da973676e21559e4fbebe0a0fe1fd5"
   },
   "yolox-s": {
     "status": "verified",

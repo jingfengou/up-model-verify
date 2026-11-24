@@ -11,6 +11,17 @@ python verification/eval_resnet50.py \
   --weights "$WEIGHTS" --imagenet "$IMAGENET" --device cuda:0
 ```
 
+统一重估 BN 时，将归档内的 `msra.py` 所在目录设为 `MSRA_CODE`。`IMAGENET` 还需包含 `train.txt`，`CACHE` 为新的本地目录。准备步骤固定数据顺序和增强随机数，缓存约 47 GiB 的 FP32 输入。计分进程复用缓存，单进程需独占一张显存足够的 GPU。本次两组均在 64 GB C500 上复验。
+
+```sh
+export PYTHONPATH="$MSRA_CODE${PYTHONPATH:+:$PYTHONPATH}"
+python verification/sweep_resnet50.py --cache "$CACHE" prepare "$IMAGENET" --workers 16
+CUDA_VISIBLE_DEVICES="$GPU" python verification/sweep_resnet50.py \
+  --cache "$CACHE" score "$OUT" "$WEIGHTS_DIR"/epoch-*.pth
+```
+
+每份权重使用相同的 32,768 张训练图重估 BN，组大小为 32。验证用完整的 50,000 张 ImageNet-1K val，短边 256、224 单中心裁剪，按正确样本数计算 Top-1 和 Top-5。输出包含逐轮 JSON 和该进程的 `best-recalibrated.pth`。分卡运行时，每个进程使用单独的输出目录，合并记录后取 Top-1 最高值。
+
 ## YOLOX-S
 
 改版 UP 在匹配平台的 Megvii `98e6a207` 环境中运行。COCO 根目录包含 `val2017/` 和 `annotations/instances_val2017.json`。评估读取 EMA，使用 Megvii 的 640 验证和 FP32，置信度阈值 0.001。
