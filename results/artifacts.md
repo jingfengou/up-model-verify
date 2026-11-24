@@ -49,3 +49,16 @@ python -m torch.distributed.run --standalone --nproc-per-node=2 \
 ```
 
 历史配方、完整验证日志和阶段结果见各平台 `up/INDEX.md`。A100 AOSS 的 `reports/20261123-01/results-and-reproduction-20261123-01.tar.gz` 保存首批对比报告、配置差异和原版 UP 实验记录。
+
+## FAIR 与 Megvii 复跑
+
+| 实验 | 根目录 ID | 相对路径 |
+| --- | --- | --- |
+| ResNet50 · 原生 UP NVIDIA | `a800-afs` | `runs/native-author-recipes-20261124-01/fair-a800` |
+| ResNet50 · 原生 UP C500 | `c500-afs` | `runs/native-author-recipes-20261124-01/fair-c500` |
+| YOLOX-S · 原生 UP NVIDIA | `a100-afs` | `runs/native-author-recipes-20261124-01/yolox-a100` |
+| YOLOX-S · 原生 UP C500 | `c500-afs` | `runs/native-author-recipes-20261124-01/yolox-c500` |
+| ResNet50 · FAIR Torch7 源码 | `a800-afs` | `runs/fair-resnet50-20261124-01/fair-source-a800-35803-02` |
+| YOLOX-S · Megvii 源码 | `a800-afs` | `live/yolox-s/megvii-source-a800-35807-20261124-01/yolox-01` |
+
+原生 UP 目录内的 `launch.txt`、`train.log` 和 `checkpoints/running_config.json` 保存启动参数、日志及生效配置。父目录的 `source-v2.tar.gz` 保存源代码和配方，SHA-256 为 `d91a4268f613d46a59d6b237e65f606e528eeabb9d26e32fa19976880965c399`。[源码阶段最佳权重及评估记录](../author-source/results.json)

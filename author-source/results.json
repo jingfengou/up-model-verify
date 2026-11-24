@@ -1,14 +1,46 @@
 {
   "resnet50": {
-    "status": "unavailable"
+    "status": "unavailable",
+    "fair_reproduction": {
+      "status": "training",
+      "completed_epochs": 13,
+      "total_epochs": 90,
+      "observed_at": "2026-11-25T00:16:00+08:00",
+      "live_root": "a800-afs",
+      "live_run": "runs/fair-resnet50-20261124-01/fair-source-a800-35803-02",
+      "source_revision": "985e569d468d23baeef5b952954dcdf3c61c5e73",
+      "training_recipe": "recipe.json",
+      "interim_best": {
+        "epoch": 12,
+        "score": 52.638,
+        "top5": 78.276,
+        "images": 50000,
+        "checkpoint": "model_12.t7",
+        "checkpoint_sha256": "4555ea7556f9eb0a07e4f25dff33633b2a5eea257f287a4cb854192121a45779",
+        "evaluation": "train.log",
+        "method": "Single-crop validation during FAIR Torch7 training. Accuracy is 100 minus the logged error."
+      }
+    }
   },
   "yolox-s": {
     "status": "training",
-    "completed_epochs": 40,
+    "completed_epochs": 139,
+    "total_epochs": 300,
+    "observed_at": "2026-11-25T00:16:00+08:00",
     "archive_root": "a800-aoss",
     "run": "snapshots/yolox-s/megvii-source-a800-35807/20261123-01",
     "live_root": "a800-afs",
-    "live_run": "live/yolox-s/megvii-source-a800-35807-20261124-01/yolox-01"
+    "live_run": "live/yolox-s/megvii-source-a800-35807-20261124-01/yolox-01",
+    "source_revision": "419778480ab6ec0590e5d3831b3afb3b46ab2aa3",
+    "interim_best": {
+      "epoch": 130,
+      "score": 31.1825819811151,
+      "images": 5000,
+      "checkpoint": "from-scratch/epoch_130_ckpt.pth",
+      "checkpoint_sha256": "17bd34b6178ba7b46001627ca9d247ce106f4b5e6535b6ecfac45412d6a29196",
+      "evaluation": "from-scratch/train_log.txt",
+      "method": "In-training COCO AP50:95. The checkpoint best_ap matches the TensorBoard scalar to float32 precision."
+    }
   },
   "yolo26s-detect": {
     "status": "verified",

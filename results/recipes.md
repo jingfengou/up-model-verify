@@ -35,3 +35,13 @@ MSRA 发布权重的精确降学习率步点、停止步数和 checkpoint 选取
 | 沐曦 C500 训练 | 60.472% | 67.506% | 69.254% | 71.384% | 72.318% | 72.512% |
 
 两组在降学习率后的走势接近。相同评估器复现了原末轮 BN 权重的 72.518% 和 72.336%。换用统一重估和选权重后，较原记录分别提高 0.202 和 0.176 个百分点。[完整逐轮结果](resnet50-checkpoint-sweep.json)
+
+## FAIR 与 Megvii 复跑配方
+
+| 模型 | 数据集与指标 | 全局 BS | 优化器和学习率 | 训练和评估 | 官方精度 |
+| --- | --- | --- | --- | --- | --- |
+| ResNet50 · FAIR | ImageNet-1K · Top-1 | 256 | Nesterov SGD，0.1，动量 0.9，权重衰减 1e-4，第 30、60 轮结束后 ×0.1 | 90 轮，FP32，seed 0，逐卡 BN，PCA 颜色增强，224 单中心裁剪 | **75.5%**，残差相加前 BN、3×3 卷积下采样。[FAIR 配方](https://github.com/facebookarchive/fb.resnet.torch/blob/985e569d468d23baeef5b952954dcdf3c61c5e73/TRAINING.md) · [对应模型精度](https://torch.ch/blog/2016/02/04/resnets#model-changes) |
+| YOLOX-S · Megvii | COCO val2017 · AP50:95 | 64 | Nesterov SGD，目标 0.01，5 轮 warm-up，余弦衰减 | 300 轮，FP16 AMP，Mosaic/MixUp、EMA，640 验证 | **40.5 AP**。[Megvii 基准及训练命令](https://github.com/Megvii-BaseDetection/YOLOX/blob/419778480ab6ec0590e5d3831b3afb3b46ab2aa3/README.md#benchmark) |
+
+- 原生 UP 的 ResNet50 和 FAIR Torch7 复跑均使用 4×64。原生 UP 保留其分类头初始化及 torchvision 图像处理，新增注册的 PCA 颜色增强。
+- 原生 UP 的 YOLOX-S 在 NVIDIA 和 C500 均使用 2×32、seed 0，按 `98e6a207` 每 10 批调整整批尺寸至 448–832。当前 Megvii 源码复跑使用 4×16、默认 `seed=None`，版本 `419778480` 的多尺度范围为 480–800。实测 UP 的 warm-up 峰值为 0.00999784。[早期 Exp](https://github.com/Megvii-BaseDetection/YOLOX/blob/98e6a207c7b3788128e0deb9a5033a338314daf5/yolox/exp/yolox_base.py) · [续跑 Exp](https://github.com/Megvii-BaseDetection/YOLOX/blob/419778480ab6ec0590e5d3831b3afb3b46ab2aa3/yolox/exp/yolox_base.py)
