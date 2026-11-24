@@ -1,0 +1,17 @@
+diff --git a/yolox/layers/jit_ops.py b/yolox/layers/jit_ops.py
+--- a/yolox/layers/jit_ops.py
++++ b/yolox/layers/jit_ops.py
+@@ -122,6 +122,13 @@ class FastCOCOEvalOp(JitOp):
+     def __init__(self, name="fast_cocoeval"):
+         super().__init__(name=name)
+ 
++    def load(self, verbose=True):
++        try:
++            return importlib.import_module(self.absolute_name())
++        except ImportError:
++            # COCO evaluation is rank-local; PyTorch locks the JIT build directory.
++            return self.jit_load(verbose)
++
+     def absolute_name(self):
+         return f'yolox.layers.{self.name}'
+ 

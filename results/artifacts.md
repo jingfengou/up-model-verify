@@ -27,9 +27,21 @@ sha256sum "$WEIGHTS" "$PREDICTIONS"
 | YOLO26s 检测 / 分类、DETR · C500 改版 UP | `code/c500-up-recipe-source/20261123-01/actual-up-c500-source.tar.gz`，检测配置见对应运行归档 |
 | DETR · NVIDIA 改版 UP | `code/nvidia-up-detr/20261123-01/actual-up-detr-source.tar.gz` |
 | DETR · Meta 源码 | `code/meta-detr/20261123-01/actual-meta-detr-source.tar.gz` |
+| YOLOX-S · Megvii 源码续跑 | A800 AFS `code/official-yolox-resume/20261124-02/yolox-source.tar.gz`，基于 `419778480`，含 [COCO 扩展加载补丁](../author-source/compat/yolox-cocoeval-rank-local.patch) |
 | YOLO26s 检测 · Ultralytics 源码 | 对应运行的 `ultralytics-source.zip`、`source-sha256.json` 与 `compat/sitecustomize.py` |
 | YOLO26s 分类 · Ultralytics 源码 | [v8.4.0](https://github.com/ultralytics/ultralytics/tree/v8.4.0)，原验证入口见对应运行的 `entry.py` |
 
 已完训 NVIDIA YOLOX-S 的评估、训练日志及第 292 和 300 轮权重归档于 A800 个人 AOSS 的 `runs/yolox-s/nvidia-up-a800-35803/20261124-01`。原始运行保存在 A800 AFS。早期 `35438` 的 YOLO26s 检测日志显示 47.3 AP。主表采用带权重和完整预测的新复跑结果 47.308 AP。
+
+后续 Megvii 多卡续跑将上表的源码快照解包到独立工作目录，将 `datasets/COCO` 绑定到当前节点的数据目录，再通过原生 `tools/train.py` 使用原运行的实验配置和恢复 checkpoint。输出写到新的 AFS 目录。快照中的 COCO C++ 扩展由 rank 0 独立加载，预编译扩展缺失时可在该 rank 的本地缓存中编译。
+
+在解包后的 Megvii 源码根目录运行 [COCO 扩展回归脚本](../author-source/compat/check_yolox_cocoeval.py)。`VERIFY` 指向本仓库根目录，`EMPTY_CACHE` 指向本机新建的空目录。回归从单图 COCO 评估进入一次分布式反传和优化器更新。使用两张已分配的 NVIDIA GPU 时，将 `--backend gloo` 改为 `--backend nccl` 并按分配设置 `CUDA_VISIBLE_DEVICES`。检测已安装到 `yolox.layers` 的扩展时追加 `--preinstalled`。
+
+```sh
+CUDA_VISIBLE_DEVICES="" TORCH_EXTENSIONS_DIR="$EMPTY_CACHE" \
+PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}" \
+python -m torch.distributed.run --standalone --nproc-per-node=2 \
+  "$VERIFY/author-source/compat/check_yolox_cocoeval.py" --backend gloo
+```
 
 历史配方、完整验证日志和阶段结果见各平台 `up/INDEX.md`。A100 AOSS 的 `reports/20261123-01/results-and-reproduction-20261123-01.tar.gz` 保存首批对比报告、配置差异和原版 UP 实验记录。
