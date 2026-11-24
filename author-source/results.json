@@ -3,10 +3,12 @@
     "status": "unavailable"
   },
   "yolox-s": {
-    "status": "paused",
+    "status": "training",
     "completed_epochs": 40,
     "archive_root": "a800-aoss",
-    "run": "snapshots/yolox-s/megvii-source-a800-35807/20261123-01"
+    "run": "snapshots/yolox-s/megvii-source-a800-35807/20261123-01",
+    "live_root": "a800-afs",
+    "live_run": "live/yolox-s/megvii-source-a800-35807-20261124-01/yolox-01"
   },
   "yolo26s-detect": {
     "status": "verified",
