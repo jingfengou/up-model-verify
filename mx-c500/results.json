@@ -1,13 +1,35 @@
 {
   "resnet50": {
-    "status": "training",
+    "status": "verified",
+    "score": 72.336,
+    "top5": 90.492,
+    "images": 50000,
     "archive_root": "c500-afs",
-    "run": "live/resnet50/c500-up"
+    "run": "runs/resnet50/c500-up/20261124-01",
+    "checkpoint": "formal/weights/final-recalibrated.pth",
+    "checkpoint_sha256": "5e86e9974dc891b46b147b7e84adbec1ca5628674da07b92bb889e5d88111b6f",
+    "checkpoint_selection": "final_bn_recalibrated",
+    "evaluation": "formal/comparison.json",
+    "evaluation_sha256": "e0bebb63817950ac6fc4fc9bd6f8b2e80cda1ebca83ebb24342b7b60a9b4cdd7",
+    "training_recipe": "formal/recipe.json",
+    "resume_checkpoint": "formal/weights/epoch-092.pth",
+    "resume_checkpoint_sha256": "b8a505e431459e506b1fcafbe5833771046f08c8d9ce02cf03eca18674f638cc"
   },
   "yolox-s": {
-    "status": "training",
+    "status": "verified",
+    "score": 40.18808872167637,
+    "ap50": 58.85075001692793,
+    "images": 5000,
     "archive_root": "c500-afs",
-    "run": "live/yolox-s/c500-up"
+    "run": "runs/yolox-s/c500-up/20261124-01",
+    "checkpoint": "formal/weights/epoch-293.pth",
+    "checkpoint_sha256": "5b1cb8554684db0d15f33a12e092063eb5ebd6ae79d2fc0d9d0f2a09b9d4f88b",
+    "evaluation": "formal/comparison.json",
+    "evaluation_sha256": "c3c975ba1813fb802236b5970e062d9c1cc3a9f4459b5132495e85594daff8e4",
+    "training_recipe": "formal/recipe.json",
+    "last_checkpoint": "formal/weights/epoch-300.pth",
+    "last_checkpoint_sha256": "64d594e26718abfb358710e39f9944bf14dabcfb9b70f4b0a3df55688e0522c9",
+    "last_score": 40.08447405734735
   },
   "yolo26s-detect": {
     "status": "verified",

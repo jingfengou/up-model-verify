@@ -1,8 +1,19 @@
 {
   "resnet50": {
-    "status": "training",
-    "archive_root": "a100-afs",
-    "run": "live/resnet50/nvidia-up-a100-35441"
+    "status": "verified",
+    "score": 72.518,
+    "top5": 90.264,
+    "images": 50000,
+    "archive_root": "a100-aoss",
+    "run": "runs/resnet50/nvidia-up-a100-35441/20261124-01",
+    "checkpoint": "formal/weights/final-recalibrated.pth",
+    "checkpoint_sha256": "aafecb7f52bea0e340f537ac1e9400c25f1554c209a182d49ae8f859e78319e0",
+    "checkpoint_selection": "final_bn_recalibrated",
+    "evaluation": "formal/comparison.json",
+    "evaluation_sha256": "46acfc81956fdbc6f4505deb79a0e0ba329c1e318610e30268220fe9856e0066",
+    "training_recipe": "formal/recipe.json",
+    "resume_checkpoint": "formal/weights/epoch-092.pth",
+    "resume_checkpoint_sha256": "9cbe35878e2fffcd4f383a98e84237b4c5d75b6b7b5c4f8b713d055736716617"
   },
   "yolox-s": {
     "status": "verified",
