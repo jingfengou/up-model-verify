@@ -1,11 +1,11 @@
 {
   "resnet50": {
-    "model": "ResNet50",
-    "dataset": "ImageNet-1K · Top-1",
+    "model": "ResNet50（FAIR）",
+    "dataset": "ImageNet-1K · 单中心裁剪 Top-1",
     "images": 50000,
     "unit": "percent",
-    "score": 75.3,
-    "recipe": "BS 256，SGD / 0.1，224 中心裁剪，最多 600,000 步"
+    "score": 75.5,
+    "recipe": "BS 256，Nesterov SGD / 0.1（第 30、60 轮后 ×0.1），90 轮，FP32，seed 0，224 单中心裁剪"
   },
   "yolox-s": {
     "model": "YOLOX-S",

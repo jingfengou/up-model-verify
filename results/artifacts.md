@@ -35,7 +35,7 @@ sha256sum "$WEIGHTS" "$PREDICTIONS"
 
 两端 ResNet50 的末轮 BN 重估权重、可续训权重、日志和评估分别归档于 A100 个人 AOSS 的 `runs/resnet50/nvidia-up-a100-35441/20261124-01` 和 C500 个人 AFS 的 `runs/resnet50/c500-up/20261124-01`。C500 YOLOX-S 的第 293 轮最佳权重、第 300 轮权重和评估归档于 `runs/yolox-s/c500-up/20261124-01`。三个目录均附训练配置、执行记录和已回读校验的 `archive.json` 文件清单。
 
-ResNet50 的统一 BN 复验归档位于 A100 个人 AOSS 的 `runs/resnet50/nvidia-up-a100-35441/20261124-02` 和 C500 个人 AFS 的 `runs/resnet50/c500-up/20261124-02`。每个目录包含 92 条逐轮结果、最佳 BN 重估权重、对应的可续训权重、训练配置和复验源码。`evaluation.json` 记录共同的 BN 和验证设置，`archive.json` 可用于回读校验。
+历史 MSRA ResNet50 的统一 BN 复验归档位于 A100 个人 AOSS 的 `runs/resnet50/nvidia-up-a100-35441/20261124-02` 和 C500 个人 AFS 的 `runs/resnet50/c500-up/20261124-02`。每个目录包含 92 条逐轮结果、最佳 BN 重估权重、对应的可续训权重、训练配置和复验源码。`evaluation.json` 记录共同的 BN 和验证设置，`archive.json` 可用于回读校验。此前发布的权重哈希见 [NVIDIA 历史记录](https://github.com/jingfengou/up-model-verify/blob/0d0968750a107f5c2ff12f18b6941f501d7abce5/cuda/results.json) 和 [C500 历史记录](https://github.com/jingfengou/up-model-verify/blob/0d0968750a107f5c2ff12f18b6941f501d7abce5/mx-c500/results.json)。
 
 后续 Megvii 多卡续跑将上表的源码快照解包到独立工作目录，将 `datasets/COCO` 绑定到当前节点的数据目录，再通过原生 `tools/train.py` 使用原运行的实验配置和恢复 checkpoint。输出写到新的 AFS 目录。快照中的 COCO C++ 扩展由 rank 0 独立加载，预编译扩展缺失时可在该 rank 的本地缓存中编译。
 
@@ -62,3 +62,5 @@ python -m torch.distributed.run --standalone --nproc-per-node=2 \
 | YOLOX-S · Megvii 源码 | `a800-afs` | `live/yolox-s/megvii-source-a800-35807-20261124-01/yolox-01` |
 
 原生 UP 目录内的 `launch.txt`、`train.log` 和 `checkpoints/running_config.json` 保存启动参数、日志及生效配置。父目录的 `source-v2.tar.gz` 保存源代码和配方，SHA-256 为 `d91a4268f613d46a59d6b237e65f606e528eeabb9d26e32fa19976880965c399`。[源码阶段最佳权重及评估记录](../author-source/results.json)
+
+主表中的两组 FAIR ResNet50 已完训。各自 AFS 目录下的 `checkpoints/ckpt_best.pth` 对应 `results/metrics.json` 的最高 Top-1。最佳权重、评估记录和配置的 SHA-256 见 [NVIDIA 结果](../cuda/results.json) 和 [C500 结果](../mx-c500/results.json)。

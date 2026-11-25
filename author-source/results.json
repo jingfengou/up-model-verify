@@ -1,6 +1,6 @@
 {
   "resnet50": {
-    "status": "unavailable",
+    "status": "training",
     "fair_reproduction": {
       "status": "training",
       "completed_epochs": 58,

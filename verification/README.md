@@ -2,7 +2,7 @@
 
 从[归档索引](../results/artifacts.md)定位源码、权重和运行配置。命令使用相应平台的 Linux Python 环境，变量均指向该机器上的文件。验证从可信归档读取 checkpoint。输出写到新的本地目录。
 
-## ResNet50
+## ResNet50 · MSRA 历史结果
 
 从已重估 BN 的权重计算 Top-1 和 Top-5。ImageNet 目录包含 `val.txt` 和 `images/`。`val.txt` 每行为相对图像路径加从 0 开始的类别编号，使用训练记录中的类标映射。
 
@@ -33,7 +33,7 @@ python verification/eval_yolox.py \
 
 Megvii 源码 checkpoint 则使用 `--format megvii`，安装对应的 `419778480` 源码。这里提供单卡复查入口，归档的 NVIDIA 改版成绩由训练后四卡评估给出。
 
-## YOLO26s、DETR · 改版 UP
+## ResNet50（FAIR）、YOLO26s、DETR · 改版 UP
 
 将记录中的 `evaluation_config` 复制到工作目录，按本机挂载调整数据根目录、清单和标注路径。保持模型、数据预处理、精度、每卡验证 batch 与原评估一致。`UP_SOURCE` 指向包含 `up/` 的实际运行源码根目录。对照归档配置选择 `CUDA_VISIBLE_DEVICES` 和 `--gpus`，沐曦运行使用 `metax_cuda` 环境。
 
