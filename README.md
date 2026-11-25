@@ -48,6 +48,7 @@ YOLOX-S 两项已完训成绩来自使用 Megvii Exp 的改版 UP，原生 UP �
 
 - [运行验证](verification/README.md) 提供五项任务的权重复验命令，也支持用归档预测离线重算 COCO AP。
 - [NVIDIA](cuda/results.json)、[C500](mx-c500/results.json) 和[作者源码](author-source/results.json) 的记录包含评估范围、原始指标与 checkpoint SHA-256。[归档路径与取件方法](results/artifacts.md)
+- A800 上实测了 FAIR Torch7 与改版 UP 的单批 GPU 计算、卷积反向和 BN 反向耗时。[ResNet50（FAIR）训练效率](results/resnet50-fair-efficiency.md)
 
 在不加载模型的情况下，可以重建或校验首页的精度表。
 
