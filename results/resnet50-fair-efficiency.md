@@ -1,14 +1,16 @@
 # ResNet50（FAIR）训练效率
 
-2026-11-25 在同一张 NVIDIA A800-SXM4-80GB 上测试 FAIR Torch7 和原生改版 UP。两边使用相同的 Batch 64、224×224 输入、标签和初始权重，使用 FP32 并关闭 TF32。初始验证 logits 的最大绝对差为 0.00016785。
+2026-11-25 在 NVIDIA A100-SXM4-40GB、NVIDIA A800-SXM4-80GB 和沐曦 C500 上测试 FAIR ResNet50。每个硬件上的对照使用同一张 GPU。三个平台使用同一份 batch 64、224×224 输入、标签和初始权重，使用 FP32 并关闭 TF32。改版 UP 对照基准的初始 logits 最大绝对差为 0.000168（NVIDIA）和 0.000160（C500）。
 
-| GPU 计算耗时（ms/批） | FAIR Torch7 · A800 | 改版 UP · A800 | 改版 UP 耗时降幅 |
-| --- | ---: | ---: | ---: |
-| 单批训练 | 153.56 | **131.57** | 14.3% |
-| 卷积反向 | 75.00 | **70.29** | 6.3% |
-| BN 反向 | 17.11 | **12.50** | 27.0% |
+| GPU 计算耗时（ms/批） | FAIR Torch7 · A100 | 改版 UP · A100 | FAIR Torch7 · A800 | 改版 UP · A800 | FAIR Torch7 · C500 | 改版 UP · C500 |
+| --- | ---: | ---: | ---: | ---: | --- | ---: |
+| 单批训练 | 158.41 | **136.59** | 153.56 | **131.57** | Torch7 不可用 | 114.77 |
+| 卷积反向 | 75.11 | **69.90** | 75.00 | **70.29** | Torch7 不可用 | 54.65 |
+| BN 反向 | 18.08 | **13.73** | 17.11 | **12.50** | Torch7 不可用 | 12.37 |
 
-每种实现独立测两次，每次预热 25 批、记录 30 批，表内取 60 批的均值。单批包含前向、损失、反向和 SGD 更新。输入提前放入 GPU，按 CUDA 内核活跃区间的并集计时。卷积反向包含输入梯度和参数梯度。FAIR 的 A100 和 C500 对照待测。
+改版 UP 单批耗时在 A100 上降低 **13.8%**，在 A800 上降低 **14.3%**。加粗表示同一硬件上的较低耗时。C500 的 MACA 容器未安装 Torch7，已用于 NVIDIA 测试的 `libcutorch.so` 依赖该容器缺少的 `libcudart.so.12`，表中列出改版 UP 的实测值。
+
+每个可运行组合独立测两次，每次预热 25 批、记录 30 批，表内取 60 批的均值。单批包含前向、损失、反向和 SGD 更新。输入提前放入 GPU，按计算内核活跃区间的并集计时。卷积反向包含输入梯度和参数梯度。NVIDIA 使用 Nsight Systems 2025.3.1，C500 使用沐曦 PyTorch 2.10.0+metax3.8.1.0 的 GPU 跟踪，按内核与发起调用的关联 ID 归属到每批和各算子。
 
 ## 四卡实训日志
 
@@ -16,12 +18,22 @@
 
 ## 原始记录与复现
 
-归档位于 `a800-afs` 的 `runs/fair-resnet50-20261124-01/efficiency-a800-20261125-01/`。`summary.json` 包含逐批 GPU 时间，SHA-256 为 `34737127879ae4656be9ddcfd653c8dd4cb027dcac6aa036a7e1f8075249aea8`。同目录有四组 Nsight Systems 报告与 SQLite 导出、配对输入和初始权重、两种实现的配置及 `SHA256SUMS`。[存储根目录](artifacts.md)
+各 AFS 根目录下的 `runs/fair-resnet50-20261124-01/` 保存原始 GPU 跟踪、逐批时间、配对输入和初始权重、配置及 `SHA256SUMS`。C500 目录中的 `environment.txt` 记录 Torch7 的依赖检查。[存储根目录](artifacts.md)
 
-1. 在归档对应的 FAIR Torch7 环境中，从 `fb.resnet.torch` 源码目录用 `th` 运行 `bench_fair_torch7.lua <fixture目录> 25 30`。设置 `BENCH_NVTX_LIBRARY` 为 NVTX 动态库路径，首次可设 `BENCH_WRITE_FIXTURE=1` 生成配对文件。[Torch7 脚本](../verification/bench_fair_torch7.lua)
+| 根目录 | 归档子目录 | `summary.json` SHA-256 |
+| --- | --- | --- |
+| `a100-afs` | `efficiency-a100-20261125-01` | `42f1e13f13829215e0341f02ef4ed9ac7c099023dc3e46c885687a985d73b39a` |
+| `a800-afs` | `efficiency-a800-20261125-01` | `34737127879ae4656be9ddcfd653c8dd4cb027dcac6aa036a7e1f8075249aea8` |
+| `c500-afs` | `efficiency-c500-20261125-01` | `1044d12bdeed247b75c2c4ddd7be2e34ab6e52b0c3f7f4973aed5af956dde1cb` |
+
+1. 从 `fb.resnet.torch` 源码目录用 `th` 运行 `bench_fair_torch7.lua <fixture目录> 25 30`。使用归档的 Torch7 CUDA 12 运行包并将 `CUDNN_PATH` 指向 `libcudnn.so.9`，将 `BENCH_NVTX_LIBRARY` 指向 NVTX 动态库。设 `BENCH_WRITE_FIXTURE=1` 可生成并校验配对文件。[Torch7 脚本](../verification/bench_fair_torch7.lua)
 2. 在归档对应的 UP 环境中运行 `python bench_fair_up.py <up-running-config.json> <fixture目录> 25 30`。UP 使用已归档的 `source-v2.tar.gz` 和运行配置。[UP 脚本](../verification/bench_fair_up.py) · [源代码索引](artifacts.md#fair-与-megvii-复跑)
-3. 两边均通过 `CUDA_VISIBLE_DEVICES` 选择同一张空闲 A800，设置 `NVIDIA_TF32_OVERRIDE=0`。用 Nsight Systems 2025.3.1 的 `nsys profile --trace=cuda,nvtx --sample=none --cpuctxsw=none --capture-range=cudaProfilerApi --capture-range-end=stop` 采集两次，并用 `nsys export --type=sqlite` 导出。对归档的导出文件执行以下命令可重算表格。[统计脚本](../verification/summarize_fair_bench.py)
+3. 用 `CUDA_VISIBLE_DEVICES` 选择一张空闲 GPU，设置 `NVIDIA_TF32_OVERRIDE=0`。NVIDIA 用 `nsys profile --trace=cuda,nvtx --sample=none --cpuctxsw=none --capture-range=cudaProfilerApi --capture-range-end=stop` 采集两次，再用 `nsys export --type=sqlite` 导出。C500 启动 UP 脚本时加 `--kineto-trace <输出.json>`，对同一配置独立运行两次。[统计脚本](../verification/summarize_fair_bench.py)
 
 ```sh
-python summarize_fair_bench.py fair-bn-1.sqlite fair-bn-2.sqlite up-1.sqlite up-2.sqlite
+# A100, using the archive's trace filenames (A800 uses fair-bn-*.sqlite for Torch7).
+python summarize_fair_bench.py fair-1.sqlite fair-2.sqlite up-1.sqlite up-2.sqlite
+
+# C500
+python summarize_fair_bench.py --up-only up-1.json up-2.json
 ```

@@ -33,6 +33,7 @@ def main():
     parser.add_argument("fixture", type=Path)
     parser.add_argument("warmup", type=int)
     parser.add_argument("batches", type=int)
+    parser.add_argument("--kineto-trace", type=Path, help="Export a MetaX GPU trace")
     args = parser.parse_args()
     assert torch.cuda.device_count() == 1
     config = json.loads(args.config.read_text())
@@ -66,13 +67,25 @@ def main():
     for _ in range(args.warmup):
         step()
     torch.cuda.synchronize()
-    torch.cuda.profiler.start()
-    with torch.autograd.profiler.emit_nvtx():
+
+    def profile_batches(mark_batch):
         for _ in range(args.batches):
-            with torch.cuda.nvtx.range("train_batch"):
-                loss = step()
-    torch.cuda.synchronize()
-    torch.cuda.profiler.stop()
+            with mark_batch("train_batch"):
+                last_loss = step()
+        torch.cuda.synchronize()
+        return last_loss
+
+    if args.kineto_trace:
+        with torch.profiler.profile(activities=[
+            torch.profiler.ProfilerActivity.CPU, torch.profiler.ProfilerActivity.CUDA
+        ]) as profiler:
+            loss = profile_batches(torch.profiler.record_function)
+        profiler.export_chrome_trace(str(args.kineto_trace))
+    else:
+        torch.cuda.profiler.start()
+        with torch.autograd.profiler.emit_nvtx():
+            loss = profile_batches(torch.cuda.nvtx.range)
+        torch.cuda.profiler.stop()
     assert loss.isfinite().item()
     print(f"profiled_steps={args.batches} last_loss={loss.item():.6f}")
 
