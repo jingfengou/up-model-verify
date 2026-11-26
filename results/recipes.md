@@ -46,4 +46,30 @@ MSRA 发布权重的精确降学习率步点、停止步数和 checkpoint 选取
 | YOLOX-S · Megvii | COCO val2017 · AP50:95 | 64 | Nesterov SGD，目标 0.01，5 轮 warm-up，余弦衰减 | 300 轮，FP16 AMP，Mosaic/MixUp、EMA，640 验证 | **40.5 AP**。[Megvii 基准及训练命令](https://github.com/Megvii-BaseDetection/YOLOX/blob/419778480ab6ec0590e5d3831b3afb3b46ab2aa3/README.md#benchmark) |
 
 - 原生 UP 的 ResNet50 和 FAIR Torch7 复跑均使用 4×64。原生 UP 保留其分类头初始化及 torchvision 图像处理，新增注册的 PCA 颜色增强。
-- 原生 UP 的 YOLOX-S 在 NVIDIA 和 C500 均使用 2×32、seed 0，按 `98e6a207` 每 10 批调整整批尺寸至 448–832。当前 Megvii 源码复跑使用 4×16、默认 `seed=None`，版本 `419778480` 的多尺度范围为 480–800。实测 UP 的 warm-up 峰值为 0.00999784。[早期 Exp](https://github.com/Megvii-BaseDetection/YOLOX/blob/98e6a207c7b3788128e0deb9a5033a338314daf5/yolox/exp/yolox_base.py) · [续跑 Exp](https://github.com/Megvii-BaseDetection/YOLOX/blob/419778480ab6ec0590e5d3831b3afb3b46ab2aa3/yolox/exp/yolox_base.py)
+- 上一轮原生 UP YOLOX-S 在两端都以 2×32 起跑，第 110 轮后以 4×16 续训。全局 BS 64，seed 0，每 10 批调整整批尺寸至 448–832，实测 warm-up 峰值为 0.00999784。Megvii 源码复跑用 4×16、默认 `seed=None` 和 480–800。[早期 Exp](https://github.com/Megvii-BaseDetection/YOLOX/blob/98e6a207c7b3788128e0deb9a5033a338314daf5/yolox/exp/yolox_base.py) · [源码复跑 Exp](https://github.com/Megvii-BaseDetection/YOLOX/blob/419778480ab6ec0590e5d3831b3afb3b46ab2aa3/yolox/exp/yolox_base.py)
+
+## YOLOX-S 统一评测与修复
+
+2026-11-27 将三份归档最佳权重放在同一口径下复测。每份 UP 权重按训练时的 `running_config.json` 和源码重建原网络，严格加载 EMA。三组均用 Megvii `419778480` 的预处理、解码、NMS 和 COCO 评估器，在单张 A800 上跑完整 val2017 的 5,000 张图。验证用 FP32、640×640、batch 16、置信度阈值 0.001、NMS IoU 阈值 0.65。[复现命令](../verification/README.md#yolox-s) · [日志和权重](artifacts.md#yolox-s-统一评测与修复)
+
+| 训练实现和最佳权重 | 原记录 AP | 统一评测 AP | 统一评测 AP50 | 与统一评测的源码差值 |
+| --- | ---: | ---: | ---: | ---: |
+| 原生 UP · A100，第 299 轮 | 37.615 | 37.793 | 57.093 | −2.843 AP |
+| 原生 UP · C500，第 300 轮 | 37.717 | 37.908 | 57.369 | −2.727 AP |
+| Megvii 源码 · A800，第 293 轮 | 40.630 | 40.636 | 59.981 | 基准 |
+
+旧 A100 训练日志在第 50 轮已出现约 2 AP 的差距。第 280 到 285 轮，UP 提高 2.020 AP，源码提高约 4.5 AP。下表的源码分数来自当时按三位小数输出的 COCO 指标，换算为 AP 点后保留一位。
+
+| COCO AP | 第 50 轮 | 第 100 轮 | 第 200 轮 | 第 280 轮 | 第 285 轮 | 第 290 轮 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 原生 UP · A100 | 24.746 | 28.406 | 30.285 | 32.836 | 34.856 | 36.999 |
+| Megvii 源码 · A800 | 26.7 | 30.3 | 32.9 | 33.6 | 38.1 | 40.4 |
+
+| 项目 | 上一轮原生 UP 的实际行为 | 修复配方 |
+| --- | --- | --- |
+| 网络 | Focus 的第二、三组像素顺序与 Megvii 对调。PAFPN 的四个 CSP 块开启残差捷径 | 对齐 Focus 顺序，关闭四处捷径。同一权重和输入下，骨干、颈部和原始检测头输出均与 Megvii 逐元素一致 |
+| 数据增强与尺寸 | 448–832，乘法 HSV。仿射变换的坐标原点、候选框筛选以及 MixUp 取图和保框规则与源码有差异 | 480–800，加法 HSV，对齐这些仿射及 MixUp 规则。三组固定随机输入的仿射、HSV 已与源码逐项核验 |
+| 验证前的 BN 同步 | 跨卡同步训练模型和 EMA 的 BN | 仅跨卡同步训练模型的 BN，评估 EMA 权重 |
+| 随机种子 | 固定为 0 | 沿用 Megvii 默认，未指定固定种子 |
+
+两边原本都在第 285 轮关闭 Mosaic/MixUp 并开启 L1，旧 UP 当轮日志也记录了正的 L1 损失。旧 UP 已使用 BN `eps=0.001`、`momentum=0.03` 和逐卡正样本数归一化。修复仍由 UP `BaseRunner` 和注册组件执行。A800、C500 分别用 4×16、AMP、300 轮从头重训。组合修复的最终精度待完训验证，各项对 AP 的独立贡献尚待单因素实验。[修复代码](https://github.com/jingfengou/UP-MultiVendor/pull/1) · [训练配置](https://github.com/jingfengou/UP-MultiVendor/blob/a23b41574fe9bad39cfe8924251bb58b8677c48c/configs/benchmarks/three_vendor/yolox_s_megvii_aligned.yaml)

@@ -66,3 +66,14 @@ python -m torch.distributed.run --standalone --nproc-per-node=2 \
 FAIR Torch7 源码的 `comparison.json` 记录完整验证集最高单裁剪 Top-1 及对应的模型、优化器权重。Megvii 源码的 `yolox-best-validation.log` 记录最佳权重的独立验证，`verification-20261126-01/` 保存复算用的预测和 COCO 标注。文件路径及 SHA-256 见[作者源码结果](../author-source/results.json)。
 
 主表中的两组 FAIR ResNet50 和两组原生 UP YOLOX-S 已完训。各自 AFS 目录下的 `checkpoints/ckpt_best.pth` 对应 `results/metrics.json` 的最高验证成绩。最佳权重、评估记录和配置的 SHA-256 见 [NVIDIA 结果](../cuda/results.json) 和 [C500 结果](../mx-c500/results.json)。
+
+## YOLOX-S 统一评测与修复
+
+| 实验 | 根目录 ID | 相对路径 |
+| --- | --- | --- |
+| 旧 A100 最佳权重与 Megvii 源码最佳权重的统一复验 | `a800-afs` | `benchmarks/yolox-megvii-up-recheck-20261127-01/`，结果分别为 `native-model-e299.log`、`validation-megvii-positive.log` |
+| 旧 C500 最佳权重的同口径复验 | `a800-afs` | `benchmarks/yolox-megvii-up-recheck-20261127-01/native-c500-e300/`，含 `eval.log`、原始 `ckpt_best.pth` 和 `running_config.json` |
+| 修复后从头训练 · NVIDIA A800 | `a800-afs` | `runs/yolox-s-up-repair-20261127-03/` |
+| 修复后从头训练 · 沐曦 C500 | `c500-afs` | `runs/yolox-s-up-repair-20261127-01/` |
+
+统一复验沿用上表三份归档权重。A100 和 C500 的训练配置分别与平台 `results.json` 的 `evaluation_config_sha256` 一致。修复后的两个目录均保存了 `source-a23b415/`、`preflight.log`、`train.log` 和 `outputs/checkpoints/running_config.json`。训练按配置将后续权重写入 `outputs/checkpoints/`，完整 COCO 验证结果写入 `outputs/results/metrics.json`。[统一评测结果](recipes.md#yolox-s-统一评测与修复)

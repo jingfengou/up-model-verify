@@ -24,14 +24,18 @@ CUDA_VISIBLE_DEVICES="$GPU" python verification/sweep_resnet50.py \
 
 ## YOLOX-S
 
-改版 UP 在匹配平台的 Megvii `98e6a207` 环境中运行。COCO 根目录包含 `val2017/` 和 `annotations/instances_val2017.json`。评估读取 EMA，使用 Megvii 的 640 验证和 FP32，置信度阈值 0.001。
+2026-11-27 的统一复验使用 Megvii `419778480`，FP32、640×640、单卡 batch 16、置信度阈值 0.001、NMS IoU 阈值 0.65。`COCO` 含 `val2017/` 和 `annotations/instances_val2017.json`。对原生 UP 权重，`UP_SOURCE` 和 `UP_CONFIG` 分别指向训练时的源码和 `running_config.json`。先按平台记录核对权重和配置的 SHA-256。以下旧检查点含完整训练状态，完整 pickle 加载仅用于这些来源已核实的文件。[归档索引](../results/artifacts.md#yolox-s-统一评测与修复)
 
 ```sh
-python verification/eval_yolox.py \
-  --weights "$WEIGHTS" --coco "$COCO" --format up --batch 16
+PYTHONPATH="$UP_SOURCE:$MEGVII_SOURCE${PYTHONPATH:+:$PYTHONPATH}" \
+  python verification/eval_yolox.py --format up --up-config "$UP_CONFIG" \
+  --trust-up-checkpoint --weights "$UP_WEIGHTS" --coco "$COCO" --batch 16
+PYTHONPATH="$MEGVII_SOURCE${PYTHONPATH:+:$PYTHONPATH}" \
+  python verification/eval_yolox.py --format megvii \
+  --weights "$MEGVII_WEIGHTS" --coco "$COCO" --batch 16
 ```
 
-Megvii 源码 checkpoint 则使用 `--format megvii`，安装对应的 `419778480` 源码。这里提供单卡复查入口，归档的 NVIDIA 改版成绩由训练后四卡评估给出。
+脚本严格加载原网络，只将原生 UP 检测头的三个尺度预测交给 Megvii 解码和评估，末行 JSON 输出 `images`、`ap`、`ap50`。更早的 Megvii Exp 适配权重复验使用其归档的 `98e6a207` 环境和 `--format up`，省略 `--up-config`。
 
 ## ResNet50（FAIR）、YOLO26s、DETR · 改版 UP
 
