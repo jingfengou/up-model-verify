@@ -61,6 +61,8 @@ python -m torch.distributed.run --standalone --nproc-per-node=2 \
 | ResNet50 · FAIR Torch7 源码 | `a800-afs` | `runs/fair-resnet50-20261124-01/fair-source-a800-35803-02` |
 | YOLOX-S · Megvii 源码 | `a800-afs` | `live/yolox-s/megvii-source-a800-35807-20261124-01/yolox-01` |
 
-原生 UP 目录内的 `launch.txt`、`train.log` 和 `checkpoints/running_config.json` 保存启动参数、日志及生效配置。父目录的 `source-v2.tar.gz` 保存源代码和配方，SHA-256 为 `d91a4268f613d46a59d6b237e65f606e528eeabb9d26e32fa19976880965c399`。[源码阶段最佳权重及评估记录](../author-source/results.json)
+原生 UP 目录内的 `launch.txt`、`train.log` 和 `checkpoints/running_config.json` 保存启动参数、日志及生效配置。父目录的 `source-v2.tar.gz` 保存源代码和配方，SHA-256 为 `d91a4268f613d46a59d6b237e65f606e528eeabb9d26e32fa19976880965c399`。
+
+FAIR Torch7 源码的 `comparison.json` 记录完整验证集最高单裁剪 Top-1 及对应的模型、优化器权重。Megvii 源码的 `yolox-best-validation.log` 记录最佳权重的独立验证，`verification-20261126-01/` 保存复算用的预测和 COCO 标注。文件路径及 SHA-256 见[作者源码结果](../author-source/results.json)。
 
 主表中的两组 FAIR ResNet50 已完训。各自 AFS 目录下的 `checkpoints/ckpt_best.pth` 对应 `results/metrics.json` 的最高 Top-1。最佳权重、评估记录和配置的 SHA-256 见 [NVIDIA 结果](../cuda/results.json) 和 [C500 结果](../mx-c500/results.json)。

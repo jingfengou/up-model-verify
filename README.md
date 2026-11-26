@@ -4,14 +4,14 @@
 
 ## 精度对比
 
-下表汇总截至 **2026-11-25（北京时间）** 的 10 组已完训改版 UP 实验。分类评估使用 ImageNet-1K val 的 50,000 张图，检测评估使用 COCO val2017 的 5,000 张图。ResNet50（FAIR）按训练验证的最高 Top-1 选取 checkpoint。YOLOX-S、YOLO26s 和改版 UP 的 DETR 采用训练选中的最佳 checkpoint。DETR 作者源码采用 150 轮的末轮 checkpoint。
+下表汇总截至 **2026-11-26（北京时间）** 的 10 组已完训改版 UP 实验和 5 项作者源码复跑结果。分类评估使用 ImageNet-1K val 的 50,000 张图，检测评估使用 COCO val2017 的 5,000 张图。ResNet50（FAIR）按训练验证的最高 Top-1 选取 checkpoint。YOLOX-S、YOLO26s 和改版 UP 的 DETR 采用训练选中的最佳 checkpoint。DETR 作者源码采用 150 轮的末轮 checkpoint。
 
 <!-- accuracy:start -->
 
 | 模型 | 数据集与指标 | 官方配置 | 官方精度 | 改版 UP · NVIDIA A100/A800 | 改版 UP · 沐曦 C500 | 作者源码复跑 |
 | --- | --- | --- | --- | --- | --- | --- |
-| **ResNet50（FAIR）** | ImageNet-1K · 单中心裁剪 Top-1 | BS 256，Nesterov SGD / 0.1（第 30、60 轮后 ×0.1），90 轮，FP32，seed 0，224 单中心裁剪 | **75.5%** | 75.448%（-0.052 个百分点 / -0.07%，通过） | 75.432%（-0.068 个百分点 / -0.09%，通过） | 训练中 |
-| **YOLOX-S** | COCO · AP50:95 | BS 64，Nesterov SGD / 0.01，300 轮，AMP | **40.5 AP** | 40.434 AP（-0.066 AP / -0.16%，通过） | 40.188 AP（-0.312 AP / -0.77%，通过） | 训练中 |
+| **ResNet50（FAIR）** | ImageNet-1K · 单中心裁剪 Top-1 | BS 256，Nesterov SGD / 0.1（第 30、60 轮后 ×0.1），90 轮，FP32，seed 0，224 单中心裁剪 | **75.5%** | 75.448%（-0.052 个百分点 / -0.07%，通过） | 75.432%（-0.068 个百分点 / -0.09%，通过） | 75.746%（+0.246 个百分点 / +0.33%，通过） |
+| **YOLOX-S** | COCO · AP50:95 | BS 64，Nesterov SGD / 0.01，300 轮，AMP | **40.5 AP** | 40.434 AP（-0.066 AP / -0.16%，通过） | 40.188 AP（-0.312 AP / -0.77%，通过） | 40.630 AP（+0.130 AP / +0.32%，通过） |
 | **YOLO26s 检测** | COCO · 端到端 AP50:95 | BS 128，MuSGD / 0.00038，Objects365v1 权重经 COCO 微调 70 轮，AMP | **47.8 AP** | 47.310 AP（-0.490 AP / -1.03%，通过） | 47.037 AP（-0.763 AP / -1.60%，通过） | 47.308 AP（-0.492 AP / -1.03%，通过） |
 | **YOLO26s 分类** | ImageNet-1K · Top-1 | BS 256，MuSGD / 0.1，200 轮，AMP | **76.0%** | 75.232%（-0.768 个百分点 / -1.01%，通过） | 75.172%（-0.828 个百分点 / -1.09%，通过） | 75.222%（-0.778 个百分点 / -1.02%，通过） |
 | **DETR R50** | COCO · AP50:95 | BS 32，AdamW / 1e-4（骨干 1e-5），150 轮，FP32 | **39.5 AP** | 39.514 AP（+0.014 AP / +0.04%，通过） | 39.628 AP（+0.128 AP / +0.32%，通过） | 39.819 AP（+0.319 AP / +0.81%，通过） |
@@ -20,7 +20,7 @@
 
 单元格依次给出精度、绝对差和相对差。相对差 = `(实测 − 官方) / 官方 × 100%`，验收阈值为绝对相对差 ≤ 5%。[完整官方配置、出处和实跑差异](results/recipes.md)
 
-YOLOX-S 两项已完训成绩来自使用 Megvii Exp 的改版 UP，原生 UP 复跑仍在进行。YOLO26s 检测作者源码的 **47.308 AP** 来自同一份完整预测的双评估器复核。ResNet50 的历史 MSRA 配方和复验见[历史结果](results/recipes.md#resnet50-msra-历史复验)。
+YOLOX-S 的改版 UP 完训成绩来自使用 Megvii Exp 的两组实验，原生 UP 复跑仍在进行。YOLOX-S 作者源码对最佳权重独立验证后，用 pycocotools 对同一份 COCO 预测重算得到 **40.630 AP**。YOLO26s 检测作者源码的 **47.308 AP** 来自同一份完整预测的双评估器复核。ResNet50 的历史 MSRA 配方和复验见[历史结果](results/recipes.md#resnet50-msra-历史复验)。
 
 ## FAIR 与 Megvii 复跑进度
 
@@ -35,7 +35,7 @@ YOLOX-S 两项已完训成绩来自使用 Megvii Exp 的改版 UP，原生 UP �
 | YOLOX-S · Megvii | 改版 UP · 沐曦 C500（2×32） | 65 / 300 | 25.735 AP（第 60 轮） | 11 月 27 日 18:00–21:00 |
 | YOLOX-S · Megvii | Megvii 源码 · A800（4×16） | 250 / 300 | 33.250 AP（第 240 轮） | 11 月 25 日 20:45–21:20 |
 
-改版 UP 的四组均从头训练。FAIR 的发布参考为 75.5% Top-1，全局 batch 256。Megvii 的发布参考为 40.5 AP，全局 batch 64。[本轮配方与差异](results/recipes.md#fair-与-megvii-复跑配方) · [源码阶段验证和权重校验](author-source/results.json)
+改版 UP 的四组均从头训练。FAIR 的发布参考为 75.5% Top-1，全局 batch 256。Megvii 的发布参考为 40.5 AP，全局 batch 64。两组作者源码复跑均已完成，最终成绩见主表。[本轮配方与差异](results/recipes.md#fair-与-megvii-复跑配方) · [源码最佳权重和验证记录](author-source/results.json)
 
 ## 评估环境
 
