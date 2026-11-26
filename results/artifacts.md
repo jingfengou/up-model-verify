@@ -73,7 +73,12 @@ FAIR Torch7 源码的 `comparison.json` 记录完整验证集最高单裁剪 Top
 | --- | --- | --- |
 | 旧 A100 最佳权重与 Megvii 源码最佳权重的统一复验 | `a800-afs` | `benchmarks/yolox-megvii-up-recheck-20261127-01/`，结果分别为 `native-model-e299.log`、`validation-megvii-positive.log` |
 | 旧 C500 最佳权重的同口径复验 | `a800-afs` | `benchmarks/yolox-megvii-up-recheck-20261127-01/native-c500-e300/`，含 `eval.log`、原始 `ckpt_best.pth` 和 `running_config.json` |
+| 第 280、285 轮统一复验及 EMA 的 BN 同步前后对照 | `a100-afs` | `benchmarks/yolox-e286-ema-sync-replay-20261127-01/`，`pair-03/` 保存前后权重及 `capture.json`，`unified-fp32/` 保存六份完整评估日志和 [paired-metrics.json 的副本](yolox-s-noaug-ema.json) |
 | 修复后从头训练 · NVIDIA A800 | `a800-afs` | `runs/yolox-s-up-repair-20261127-03/` |
 | 修复后从头训练 · 沐曦 C500 | `c500-afs` | `runs/yolox-s-up-repair-20261127-01/` |
 
 统一复验沿用上表三份归档权重。A100 和 C500 的训练配置分别与平台 `results.json` 的 `evaluation_config_sha256` 一致。修复后的两个目录均保存了 `source-a23b415/`、`preflight.log`、`train.log` 和 `outputs/checkpoints/running_config.json`。训练按配置将后续权重写入 `outputs/checkpoints/`，完整 COCO 验证结果写入 `outputs/results/metrics.json`。[统一评测结果](recipes.md#yolox-s-统一评测与修复)
+
+两端首份完整权重 `outputs/checkpoints/ckpt_e5.pth` 已从宿主机 AFS 回读。A800 的 SHA-256 为 `ac76da9a6873e7b84edaf9a33161a8cd5f0559aeed287540875ca201b8ba683a`，C500 为 `82cba0467bdb426b4d3cc56c5f44729c4c76f26e47c2324c94c274ff20924f85`。C500 容器内部挂载点是 `/task`，跨容器请按 `ckpt_e*.pth` 实际文件名取权重；本次运行的 `ckpt_latest.pth` 是使用容器内路径的软链接。A800 统一评测目录内的 `fixed-input-loss-parity.log` 记录 6 组固定输入的损失和梯度检查。
+
+源码前四次 COCO 验证分属四段训练。以下路径相对 A800 个人 AFS 的 `/mnt/data/oujingfeng/`：第 10 轮在 `up-restart-checkpoints-20261120/35803-yolox/yolox-training.log`，第 20 轮在 `a800-resume-20261120-01/35803/yolox-02/from-scratch/train_log.txt`，第 30 轮在 `a800-resume-20261122-01/35803/yolox-01/from-scratch/train_log.txt`，第 40 轮在 `a800-resume-20261123-01/35807/yolox-01/from-scratch/train_log.txt`。第 50 轮起见上表 Megvii 源码目录的 `from-scratch/train_log.txt`。

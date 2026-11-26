@@ -24,7 +24,7 @@ CUDA_VISIBLE_DEVICES="$GPU" python verification/sweep_resnet50.py \
 
 ## YOLOX-S
 
-2026-11-27 的统一复验使用 Megvii `419778480`，FP32、640×640、单卡 batch 16、置信度阈值 0.001、NMS IoU 阈值 0.65。`COCO` 含 `val2017/` 和 `annotations/instances_val2017.json`。对原生 UP 权重，`UP_SOURCE` 和 `UP_CONFIG` 分别指向训练时的源码和 `running_config.json`。先按平台记录核对权重和配置的 SHA-256。以下旧检查点含完整训练状态，完整 pickle 加载仅用于这些来源已核实的文件。[归档索引](../results/artifacts.md#yolox-s-统一评测与修复)
+2026-11-27 的统一复验使用 Megvii `419778480`、`pycocotools==2.0.11`，FP32、640×640、单卡 batch 16、置信度阈值 0.001、NMS IoU 阈值 0.65。`COCO` 含 `val2017/` 和 `annotations/instances_val2017.json`。对原生 UP 权重，`UP_SOURCE` 和 `UP_CONFIG` 分别指向训练时的源码和 `running_config.json`。先按平台记录核对权重和配置的 SHA-256。以下旧检查点含完整训练状态，完整 pickle 加载仅用于这些来源已核实的文件。[归档索引](../results/artifacts.md#yolox-s-统一评测与修复)
 
 ```sh
 PYTHONPATH="$UP_SOURCE:$MEGVII_SOURCE${PYTHONPATH:+:$PYTHONPATH}" \
@@ -36,6 +36,21 @@ PYTHONPATH="$MEGVII_SOURCE${PYTHONPATH:+:$PYTHONPATH}" \
 ```
 
 脚本严格加载原网络，只将原生 UP 检测头的三个尺度预测交给 Megvii 解码和评估，末行 JSON 输出 `images`、`ap`、`ap50`。更早的 Megvii Exp 适配权重复验使用其归档的 `98e6a207` 环境和 `--format up`，省略 `--up-config`。
+
+**复验一次 EMA 的 BN 同步。** 使用旧原生 UP 源码和原训练 YAML。`UP_CONFIG` 提供原启动参数，`E285` 必须是包含优化器、调度器和 EMA 的可信第 285 轮完整权重。`OUT` 指向尚不存在的个人 AFS 子目录。脚本用原 BaseRunner 从原调度器游标推进恰好一轮，在最后一次验证时截取同一 rank 的 EMA 同步前后权重。
+
+```sh
+CUDA_VISIBLE_DEVICES=0,1,2,3 PYTHONPATH="$UP_SOURCE${PYTHONPATH:+:$PYTHONPATH}" \
+  python verification/replay_yolox_ema_sync.py --recipe "$ORIGINAL_YAML" \
+  --config "$UP_CONFIG" --checkpoint "$E285" --epoch 285 --coco "$COCO" --output "$OUT"
+for tag in before after; do
+  PYTHONPATH="$UP_SOURCE:$MEGVII_SOURCE${PYTHONPATH:+:$PYTHONPATH}" \
+    python verification/eval_yolox.py --format up --up-config "$UP_CONFIG" \
+    --weights "$OUT/ema-$tag-sync.pth" --coco "$COCO" --batch 16
+done
+```
+
+`capture.json` 列出发生变化的张量、实际迭代数和 L1 状态。两份快照只包含 EMA 张量，可用默认的 `weights_only` 路径读取。另可用 `python verification/compare_yolox_losses.py --up-config "$UP_CONFIG"` 对相同原始预测检查损失和输入梯度；该测试使用 CPU FP32。
 
 ## ResNet50（FAIR）、YOLO26s、DETR · 改版 UP
 
