@@ -11,7 +11,7 @@
 **实际配方。** 所有组按官方全局 batch 对齐。每卡 batch、卡数以及各自的恢复位置记录在 AFS/AOSS 的运行配置中。
 
 - **ResNet50（FAIR）** 的 A800 和 C500 均以 4×64、FP32、seed 0 从头训练。两组复用 UP 原生 ResNet50 和默认 BaseRunner，通过注册的 PCA 颜色增强补齐配方，沿用 UP 的分类头初始化和 torchvision 图像处理。用相同的 50,000 张验证图做 224 单中心裁剪，以训练内最佳 Top-1 选取权重。
-- **YOLOX-S** 改版 UP 基于 Megvii `98e6a207`，作者源码复跑基于 `419778480`。NVIDIA 为 4×16，C500 从 2×32 扩至 4×16。普通 BN 在各卡独立计算。改版 UP 基础 seed 为 131，Megvii 源码采用默认 seed。最佳 EMA 由训练内 AP 选出，随后独立复验。
+- **YOLOX-S** 原生 UP BaseRunner 基于 Megvii `98e6a207` 的配方，作者源码复跑基于 `419778480`。本轮 NVIDIA 和 C500 均为 4×16，从第 110 轮 checkpoint 续训到第 300 轮。普通 BN 在各卡独立计算，随机种子为 0。最佳 EMA 由训练内 AP 选出。此前使用 Megvii Exp 的 40.434 AP 和 40.188 AP 属于历史运行，保留在平台结果 JSON 的 `previous_megvii_exp` 字段。
 - **YOLO26s 检测** 三组均为 4×32，从同一份发布的 `yolo26s-objv1-150.pt` 开始执行 COCO 微调。Ultralytics 基准源码为 `557e95b99c24c5b0d4eb5973d5d54a20a799566a`。NVIDIA 改版 UP 从第 7 轮检查点接力，数据 worker 随机状态重新建立。
 - **YOLO26s 分类** 三组均为 4×64。复跑和改版组件使用 Ultralytics `v8.4.0` 的 MuSGD，Muon/SGD 混合系数为 0.5/0.5。发布权重记录的版本是 `8.3.100`，发布训练的实际优化器分组和混合系数未提供。作者源码复跑从第 191 轮接力到第 200 轮。
 - **DETR R50** 三组实跑均为 4×8。改版 UP 的验证为每卡 2 张，Meta 源码为每卡 8 张。统一验证 batch 的配对测试仍待补。

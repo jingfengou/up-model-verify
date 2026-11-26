@@ -31,7 +31,7 @@ sha256sum "$WEIGHTS" "$PREDICTIONS"
 | YOLO26s 检测 · Ultralytics 源码 | 对应运行的 `ultralytics-source.zip`、`source-sha256.json` 与 `compat/sitecustomize.py` |
 | YOLO26s 分类 · Ultralytics 源码 | [v8.4.0](https://github.com/ultralytics/ultralytics/tree/v8.4.0)，原验证入口见对应运行的 `entry.py` |
 
-已完训 NVIDIA YOLOX-S 的评估、训练日志及第 292 和 300 轮权重归档于 A800 个人 AOSS 的 `runs/yolox-s/nvidia-up-a800-35803/20261124-01`。原始运行保存在 A800 AFS。早期 `35438` 的 YOLO26s 检测日志显示 47.3 AP。主表采用带权重和完整预测的新复跑结果 47.308 AP。
+此前使用 Megvii Exp 的两组 YOLOX-S 结果仍归档于 A800 个人 AOSS 的 `runs/yolox-s/nvidia-up-a800-35803/20261124-01` 和 C500 AFS 的 `runs/yolox-s/c500-up/20261124-01`。本轮原生 UP BaseRunner 续训已完成，A100 和 C500 的训练日志、配置、最佳权重及末轮权重分别归档于下表的 `yolox-a100-4gpu-resume-e110` 和 `yolox-c500-4gpu-resume-e110`。早期 `35438` 的 YOLO26s 检测日志显示 47.3 AP。主表采用带权重和完整预测的新复跑结果 47.308 AP。
 
 两端 ResNet50 的末轮 BN 重估权重、可续训权重、日志和评估分别归档于 A100 个人 AOSS 的 `runs/resnet50/nvidia-up-a100-35441/20261124-01` 和 C500 个人 AFS 的 `runs/resnet50/c500-up/20261124-01`。C500 YOLOX-S 的第 293 轮最佳权重、第 300 轮权重和评估归档于 `runs/yolox-s/c500-up/20261124-01`。三个目录均附训练配置、执行记录和已回读校验的 `archive.json` 文件清单。
 
@@ -56,8 +56,8 @@ python -m torch.distributed.run --standalone --nproc-per-node=2 \
 | --- | --- | --- |
 | ResNet50 · 原生 UP NVIDIA | `a800-afs` | `runs/native-author-recipes-20261124-01/fair-a800` |
 | ResNet50 · 原生 UP C500 | `c500-afs` | `runs/native-author-recipes-20261124-01/fair-c500` |
-| YOLOX-S · 原生 UP NVIDIA | `a100-afs` | `runs/native-author-recipes-20261124-01/yolox-a100` |
-| YOLOX-S · 原生 UP C500 | `c500-afs` | `runs/native-author-recipes-20261124-01/yolox-c500` |
+| YOLOX-S · 原生 UP NVIDIA | `a100-afs` | `runs/native-author-recipes-20261124-01/yolox-a100-4gpu-resume-e110` |
+| YOLOX-S · 原生 UP C500 | `c500-afs` | `runs/native-author-recipes-20261124-01/yolox-c500-4gpu-resume-e110` |
 | ResNet50 · FAIR Torch7 源码 | `a800-afs` | `runs/fair-resnet50-20261124-01/fair-source-a800-35803-02` |
 | YOLOX-S · Megvii 源码 | `a800-afs` | `live/yolox-s/megvii-source-a800-35807-20261124-01/yolox-01` |
 
@@ -65,4 +65,4 @@ python -m torch.distributed.run --standalone --nproc-per-node=2 \
 
 FAIR Torch7 源码的 `comparison.json` 记录完整验证集最高单裁剪 Top-1 及对应的模型、优化器权重。Megvii 源码的 `yolox-best-validation.log` 记录最佳权重的独立验证，`verification-20261126-01/` 保存复算用的预测和 COCO 标注。文件路径及 SHA-256 见[作者源码结果](../author-source/results.json)。
 
-主表中的两组 FAIR ResNet50 已完训。各自 AFS 目录下的 `checkpoints/ckpt_best.pth` 对应 `results/metrics.json` 的最高 Top-1。最佳权重、评估记录和配置的 SHA-256 见 [NVIDIA 结果](../cuda/results.json) 和 [C500 结果](../mx-c500/results.json)。
+主表中的两组 FAIR ResNet50 和两组原生 UP YOLOX-S 已完训。各自 AFS 目录下的 `checkpoints/ckpt_best.pth` 对应 `results/metrics.json` 的最高验证成绩。最佳权重、评估记录和配置的 SHA-256 见 [NVIDIA 结果](../cuda/results.json) 和 [C500 结果](../mx-c500/results.json)。
