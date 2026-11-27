@@ -87,3 +87,19 @@ MSRA 发布权重的精确降学习率步点、停止步数和 checkpoint 选取
 两边原本都在第 285 轮关闭 Mosaic/MixUp 并开启 L1，旧 UP 当轮日志也记录了正的 L1 损失。旧 UP 已使用 BN `eps=0.001`、`momentum=0.03` 和逐卡正样本数归一化。修复仍由 UP `BaseRunner` 和注册组件执行。A800、C500 分别用 4×16、AMP、300 轮从头重训。组合修复的最终精度待完训验证，各项对 AP 的独立贡献尚待单因素实验。[修复代码](https://github.com/jingfengou/UP-MultiVendor/pull/1) · [训练配置](https://github.com/jingfengou/UP-MultiVendor/blob/a23b41574fe9bad39cfe8924251bb58b8677c48c/configs/benchmarks/three_vendor/yolox_s_megvii_aligned.yaml)
 
 该配方仍使用 UP 的分布式采样器和变长标注。Megvii 的最终 `TrainTransform` 对传入的标注设置数量上限，若过滤后所有框都消失则回退到增强前的输入；UP 的 `keep_ar_resize_max` 保留缩放后宽高均大于 1 的框，没有这两条规则。两种实现逐样本、逐步完全一致尚未验证。
+
+### YOLOX-S 第 10 轮单因素验证
+
+要区分 PAFPN 的四处残差和数据增强对早期精度的作用，用两组空闲 NVIDIA 卡分别跑同机型对照。每列按从上到下的顺序独立执行，开始时加载相同的随机初始化，不从上一组续训。
+
+| 顺序 | A100 · 4×16 | A800 · 4×16 |
+| --- | --- | --- |
+| 1 | `r0a0` 旧残差、旧增强 | `r0a0` 旧残差、旧增强 |
+| 2 | `r1a0` 只关四处残差 | `r0a1` 只换增强与多尺度 |
+| 3 | `r1a1` 关残差、换增强 | `r1a1` 关残差、换增强 |
+
+`r0a0` 不是历史结果重跑：四组固定相同的 Focus、种子 0、主样本顺序、逐卡 BN、EMA 同步和验证器。增强开关包含仿射、MixUp、HSV 及批尺寸范围（448–832 对 480–800），不单独归因给某一种增强。所有组保留 300 轮的学习率与增强切换计划，跑满 18,490 个更新（10 轮）后在 COCO val2017 全部 5,000 张图上验证。第 10 轮 AP 只解释早期差异，不用作最终 AP。
+
+两因素各自的早期贡献优先看**同机型**差值：A100 的 `r1a0 − r0a0` 测旧增强下关残差的作用；A800 的 `r0a1 − r0a0` 测旧结构下换增强的作用。末组再给出 A100 的 `r1a1 − r1a0` 与 A800 的 `r1a1 − r0a1`。单种子结果不能估计跨种子方差。
+
+[生成四份配置与验证完训回执](../verification/yolox_short_factorial.py) · [初始权重及前四批主图核对](../verification/yolox_factorial_hook.py) · [逐卡检查与串行启动](../verification/run_yolox_short_lane.sh)。两端个人 AFS 的相对路径均为 `benchmarks/yolox-s-short-factorial-20261127-01/`，分属 `a100-afs` 和 `a800-afs`。每组目录保留 `train.log`、完整验证指标、checkpoint 和校验结果。
