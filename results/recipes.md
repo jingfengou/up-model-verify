@@ -3,7 +3,7 @@
 | 模型 | 数据集与任务 | 全局 BS | 优化器及学习率 | 步数或轮数 | 其他设置与出处 |
 | --- | --- | --- | --- | --- | --- |
 | ResNet50（FAIR） | ImageNet-1K 分类 | 256（4×64） | Nesterov SGD，初始 0.1，第 30、60 轮结束后 ×0.1，动量 0.9，权重衰减 1e-4 | 90 轮 | FP32，seed 0，逐卡 BN，PCA 颜色增强，224 单中心裁剪。75.5% 对应残差相加前 BN、3×3 卷积下采样。[FAIR 配方](https://github.com/facebookarchive/fb.resnet.torch/blob/985e569d468d23baeef5b952954dcdf3c61c5e73/TRAINING.md) · [发布精度](https://torch.ch/blog/2016/02/04/resnets#model-changes) |
-| YOLOX-S | COCO 2017 检测 | 64 | Nesterov SGD，目标 0.01，5 轮 warmup，余弦调度 | 300 轮 | AMP FP16，多尺度、Mosaic/MixUp、EMA，验证 640。[Megvii 基准](https://github.com/Megvii-BaseDetection/YOLOX#benchmark) · [实验配置](https://github.com/Megvii-BaseDetection/YOLOX/blob/98e6a207c7b3788128e0deb9a5033a338314daf5/yolox/exp/yolox_base.py) |
+| YOLOX-S | COCO 2017 检测 | 64 | Nesterov SGD，目标 0.01，5 轮 warmup，余弦调度 | 300 轮 | AMP FP16；按 Megvii 配方设置多尺度、Mosaic、MixUp、加法 HSV、EMA 和 640 验证。改版 UP 的增强与 PAFPN 残差设置见下文。[Megvii 基准](https://github.com/Megvii-BaseDetection/YOLOX#benchmark) · [固定版本 Exp](https://github.com/Megvii-BaseDetection/YOLOX/blob/419778480ab6ec0590e5d3831b3afb3b46ab2aa3/yolox/exp/yolox_base.py) |
 | YOLO26s 检测 | Objects365v1 → COCO 2017 检测 | 128 | MuSGD，预训练 0.01，微调 0.00038 | 150 轮预训练 + 70 轮微调 | 640，COCO 微调 AMP，seed 0，端到端评估。[官方训练配方](https://docs.ultralytics.com/guides/yolo26-training-recipe/) · [v8.4.0 发布指标](https://github.com/ultralytics/ultralytics/blob/v8.4.0/docs/en/models/yolo26.md#performance-metrics) |
 | YOLO26s 分类 | ImageNet-1K 分类 | 256 | MuSGD，初始 0.1，余弦调度 | 200 轮 | 224，AMP，seed 0，确定性模式。[论文表 S1](https://arxiv.org/html/2606.03748v1#S1.T1) · [发布权重和参数](https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26s-cls.pt) |
 | DETR R50 | COCO 2017 检测 | 32（8×4） | AdamW，主网络 1e-4，骨干 1e-5，第 100 轮后 ×0.1 | 150 轮 | FP32，ImageNet 预训练骨干，FrozenBN，梯度裁剪 0.1，seed 42 + rank。[Meta 训练说明](https://github.com/facebookresearch/detr#training) · [作者训练记录](https://gist.github.com/szagoruyko/b4c3b2c3627294fc369b899987385a3f) · [全局 BS](https://github.com/facebookresearch/detr/issues/61#issuecomment-640496198) |
@@ -74,17 +74,20 @@ MSRA 发布权重的精确降学习率步点、停止步数和 checkpoint 选取
 
 **单独测试 EMA 的 BN 同步。** 从原生 UP 第 285 轮完整 checkpoint 用原配置重放一轮（1,849 步、4 张 A100、L1 开启）。在同一训练步截取 rank 0 的 EMA 同步前后快照，462 个状态张量中只有 74 层 BN 的运行均值和方差发生变化，模型参数均相同。固定同一张卡及同一评估器，同步前 **35.9227 AP**，同步后 **35.9277 AP**（+0.0050 AP）。这次验证前的同步不能解释上述数 AP 的差距。本测试没有测量从训练开始反复同步的累计影响。[复现命令](../verification/README.md#yolox-s)
 
-| 项目 | 上一轮原生 UP 的实际行为 | 修复配方 |
+修复后的正式长训从头运行，A800 与 C500 均为 4×16、全局 batch 64、FP16 AMP、300 轮。有效初始学习率为 `0.01 / 64 = 0.00015625`，Nesterov SGD 动量 0.9、权重衰减 0.0005，5 轮 warm-up、余弦衰减、EMA decay 0.9998。两端加载同一份 UP 配方，`runtime.platform` 分别设为 `nvidia` 和 `metax_cuda`。配置快照 SHA-256：`5cbc82abfb5544be518ba3a9773e89c2a28c59a696b22eae94c6fc1e64a63daa`。该配方及代码已合并到 [UP-MultiVendor main（e90ccc）](https://github.com/jingfengou/UP-MultiVendor/tree/e90cccdd45e62493b8584665f5b0e0245ee2dd6c)。
+
+| 项目 | 上一轮原生 UP 的实际行为 | 修复配方与 Megvii 对齐点 |
 | --- | --- | --- |
-| 逐卡 batch | 前 110 轮为 2×32，续训为 4×16。全局 batch 与源码相同，但前段每卡 BN 用 32 张图，源码用 16 张 | 两端均从头使用 4×16，与源码复跑的逐卡 BN 样本数一致 |
-| 网络 | Focus 的第二、三组像素顺序与 Megvii 对调。PAFPN 的四个 CSP 块开启残差捷径 | 对齐 Focus 顺序，关闭四处捷径。同一权重和输入下，骨干、颈部和原始检测头输出均与 Megvii 逐元素一致 |
-| 数据增强与尺寸 | 448–832，乘法 HSV。仿射变换的坐标原点、候选框筛选以及 MixUp 取图和保框规则与源码有差异 | 480–800，加法 HSV，对齐这些仿射及 MixUp 规则。三组固定随机输入的仿射、HSV 已与源码逐项核验 |
-| 验证前的 BN 同步 | 跨卡同步训练模型和 EMA 的 BN | 仅跨卡同步训练模型的 BN，评估 EMA 权重 |
-| 随机种子 | 固定为 0 | 沿用 Megvii 默认，未指定固定种子 |
+| 逐卡 batch | 前 110 轮为 2×32，续训为 4×16。全局 batch 与源码相同，但前段每卡 BN 用 32 张图，源码用 16 张 | A800、C500 均从头使用 4×16；与源码复跑逐卡 batch 和 BN 样本数一致 |
+| 网络与残差 | Focus 的第二、三组像素顺序与 Megvii 对调；PAFPN 的四个 CSP 块开启残差捷径 | 配置显式选择 Megvii 的 Focus 像素拼接顺序，并将 PAFPN 四个 CSP 块的 residual shortcut 设为 `false`；骨干其余残差不关闭。同一权重和输入下，骨干、颈部及原始检测头输出与 Megvii 逐元素一致。[Focus/骨干](https://github.com/jingfengou/UP-MultiVendor/blob/e90cccdd45e62493b8584665f5b0e0245ee2dd6c/up/tasks/det/plugins/yolox/models/backbone/cspdarknet.py) · [PAFPN](https://github.com/jingfengou/UP-MultiVendor/blob/e90cccdd45e62493b8584665f5b0e0245ee2dd6c/up/tasks/det/plugins/yolox/models/neck/pafpn.py) |
+| 数据增强与多尺度 | 旧配置为 448–832、乘法 HSV；仿射坐标原点、MixUp 取图和保框规则与 Megvii 不同 | 按固定版本 Megvii：640 基准、每 10 批在 480–800（32 像素步长）间缩放；Mosaic 填充值 114；原点坐标仿射（旋转 ±10°、平移 ±0.1、缩放 0.1–2.0、剪切 ±2°）；MixUp scale 0.5–1.5，按 Megvii 规则选取有正样本的来源图并保留其正样本框；独立随机门控的加法 HSV（±[5, 30, 30]）和 0.5 水平翻转。三组固定随机输入的仿射、HSV 已与源码逐项核验。[UP 注册增强实现](https://github.com/jingfengou/UP-MultiVendor/blob/e90cccdd45e62493b8584665f5b0e0245ee2dd6c/up/tasks/det/plugins/yolox/data/transforms.py) · [Megvii 固定版本增强](https://github.com/Megvii-BaseDetection/YOLOX/blob/419778480ab6ec0590e5d3831b3afb3b46ab2aa3/yolox/data/data_augment.py) |
+| 关闭增强与 L1 | 旧配置也在第 285 轮关闭 Mosaic/MixUp 并开启 L1 | 保持官方最后 15 轮 no-aug 策略；UP hook 按自身从零计数的切换条件设置 `no_aug_epoch: 16`，使增强切换落在第 285 轮开始 |
+| 验证前的 BN 同步 | 跨卡同步训练模型和 EMA 的 BN | 仅同步训练模型的 BN，评估 EMA 权重 |
+| 随机种子 | 固定为 0 | 不传固定全局 seed，`runtime.random_seed: null` 对应 Megvii `BaseExp.seed=None`；但 Megvii `InfiniteSampler` 在 seed 为空时会用 0，因此不能据此声称 Python/NumPy/worker 的随机序列完全一致。[Exp 默认](https://github.com/Megvii-BaseDetection/YOLOX/blob/419778480ab6ec0590e5d3831b3afb3b46ab2aa3/yolox/exp/base_exp.py) · [采样器调用](https://github.com/Megvii-BaseDetection/YOLOX/blob/419778480ab6ec0590e5d3831b3afb3b46ab2aa3/yolox/exp/yolox_base.py) |
 
 另用相同的三层原始预测和同一批标注，直接比较 UP 和 Megvii 从分配正样本到反向传播的结果。CPU FP32 下测了 3 个随机种子，每个分别关闭和开启 L1，包含一张无标注图。6 组框损失、目标性损失、分类损失和 L1 数值均一致，对预测张量的梯度最大绝对差为 `5.96e-8`。[固定输入测试](../verification/compare_yolox_losses.py)
 
-两边原本都在第 285 轮关闭 Mosaic/MixUp 并开启 L1，旧 UP 当轮日志也记录了正的 L1 损失。旧 UP 已使用 BN `eps=0.001`、`momentum=0.03` 和逐卡正样本数归一化。修复仍由 UP `BaseRunner` 和注册组件执行。A800、C500 分别用 4×16、AMP、300 轮从头重训。组合修复的最终精度待完训验证，各项对 AP 的独立贡献尚待单因素实验。[修复代码](https://github.com/jingfengou/UP-MultiVendor/pull/1) · [训练配置](https://github.com/jingfengou/UP-MultiVendor/blob/a23b41574fe9bad39cfe8924251bb58b8677c48c/configs/benchmarks/three_vendor/yolox_s_megvii_aligned.yaml)
+两边原本都在第 285 轮关闭 Mosaic/MixUp 并开启 L1，旧 UP 当轮日志也记录了正的 L1 损失。旧 UP 已使用 BN `eps=0.001`、`momentum=0.03` 和逐卡正样本数归一化。修复仍由 UP `BaseRunner` 和注册组件执行。A800、C500 分别用 4×16、AMP、300 轮从头重训。组合修复的最终精度待完训验证，各项对 AP 的独立贡献尚待单因素实验。[已合并实现](https://github.com/jingfengou/UP-MultiVendor/commit/e90cccdd45e62493b8584665f5b0e0245ee2dd6c) · [训练配置](https://github.com/jingfengou/UP-MultiVendor/blob/e90cccdd45e62493b8584665f5b0e0245ee2dd6c/configs/benchmarks/three_vendor/yolox_s_megvii_aligned.yaml)
 
 该配方仍使用 UP 的分布式采样器和变长标注。Megvii 的最终 `TrainTransform` 对传入的标注设置数量上限，若过滤后所有框都消失则回退到增强前的输入；UP 的 `keep_ar_resize_max` 保留缩放后宽高均大于 1 的框，没有这两条规则。两种实现逐样本、逐步完全一致尚未验证。
 

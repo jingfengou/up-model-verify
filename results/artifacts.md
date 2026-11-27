@@ -77,7 +77,7 @@ FAIR Torch7 源码的 `comparison.json` 记录完整验证集最高单裁剪 Top
 | 修复后从头训练 · NVIDIA A800 | `a800-afs` | `runs/yolox-s-up-repair-20261127-03/` |
 | 修复后从头训练 · 沐曦 C500 | `c500-afs` | `runs/yolox-s-up-repair-20261127-01/` |
 
-统一复验沿用上表三份归档权重。A100 和 C500 的训练配置分别与平台 `results.json` 的 `evaluation_config_sha256` 一致。修复后的两个目录均保存了 `source-a23b415/`、`preflight.log`、`train.log` 和 `outputs/checkpoints/running_config.json`。训练按配置将后续权重写入 `outputs/checkpoints/`，完整 COCO 验证结果写入 `outputs/results/metrics.json`。[统一评测结果](recipes.md#yolox-s-统一评测与修复)
+统一复验沿用上表三份归档权重。A100 和 C500 的训练配置分别与平台 `results.json` 的 `evaluation_config_sha256` 一致。修复后的 A800、C500 目录均保存 `source-a23b415/`、`preflight.log`、`train.log` 和 `outputs/checkpoints/running_config.json`。两端生效配置均核对为 4×16、全局 batch 64、FP16 AMP、300 轮，`random_seed: null`；仅平台选择与启动时的绝对路径不同。两端源快照中的配方 YAML 和 YOLOX 增强、骨干、PAFPN、BaseRunner、COCO 数据集及 hook 文件哈希一致；该实现已由 PR #1 合并至 [UP-MultiVendor main，提交 `e90ccc`](https://github.com/jingfengou/UP-MultiVendor/commit/e90cccdd45e62493b8584665f5b0e0245ee2dd6c)。配方 YAML SHA-256 为 `5cbc82abfb5544be518ba3a9773e89c2a28c59a696b22eae94c6fc1e64a63daa`。训练按配置将后续权重写入 `outputs/checkpoints/`，完整 COCO 验证结果写入 `outputs/results/metrics.json`。[官方增强和残差对齐说明](recipes.md#yolox-s-统一评测与修复)
 
 两端首份完整权重 `outputs/checkpoints/ckpt_e5.pth` 已从宿主机 AFS 回读。A800 的 SHA-256 为 `ac76da9a6873e7b84edaf9a33161a8cd5f0559aeed287540875ca201b8ba683a`，C500 为 `82cba0467bdb426b4d3cc56c5f44729c4c76f26e47c2324c94c274ff20924f85`。C500 容器内部挂载点是 `/task`，跨容器请按 `ckpt_e*.pth` 实际文件名取权重；本次运行的 `ckpt_latest.pth` 是使用容器内路径的软链接。A800 统一评测目录内的 `fixed-input-loss-parity.log` 记录 6 组固定输入的损失和梯度检查。
 
