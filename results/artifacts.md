@@ -65,12 +65,14 @@ python -m torch.distributed.run --standalone --nproc-per-node=2 \
 
 FAIR Torch7 源码的 `comparison.json` 记录完整验证集最高单裁剪 Top-1 及对应的模型、优化器权重。Megvii 源码的 `yolox-best-validation.log` 记录最佳权重的独立验证，`verification-20261126-01/` 保存复算用的预测和 COCO 标注。文件路径及 SHA-256 见[作者源码结果](../author-source/results.json)。
 
-主表中的两组 FAIR ResNet50 和两组原生 UP YOLOX-S 已完训。各自 AFS 目录下的 `checkpoints/ckpt_best.pth` 对应 `results/metrics.json` 的最高验证成绩。最佳权重、评估记录和配置的 SHA-256 见 [NVIDIA 结果](../cuda/results.json) 和 [C500 结果](../mx-c500/results.json)。
+上表的两组 FAIR ResNet50 和上一版原生 UP YOLOX-S 均已完训。各自 AFS 目录下的 `checkpoints/ckpt_best.pth` 对应 `results/metrics.json` 的最高验证成绩。最佳权重、评估记录和配置的 SHA-256 见 [NVIDIA 结果](../cuda/results.json) 和 [C500 结果](../mx-c500/results.json)。
 
 ## YOLOX-S 统一评测与修复
 
 | 实验 | 根目录 ID | 相对路径 |
 | --- | --- | --- |
+| NVIDIA 主结果 · A800 8×8 · 39.345 AP | `a800-afs` | `runs/yolox-s-up-official-20261127-02-a8008/`，最佳权重 `outputs/checkpoints/ckpt_best.pth`，逐轮验证 `outputs/results/metrics.json` |
+| 同配方四卡复跑 · A800 4×16 | `a800-afs` | `runs/yolox-s-megvii-a8004-20261128-01/`，源码 `main-ef2cdfc.tar`，日志 `logs/train.log`，权重 `outputs/checkpoints/` |
 | 旧 A100 最佳权重与 Megvii 源码最佳权重的统一复验 | `a800-afs` | `benchmarks/yolox-megvii-up-recheck-20261127-01/`，结果分别为 `native-model-e299.log`、`validation-megvii-positive.log` |
 | 旧 C500 最佳权重的同口径复验 | `a800-afs` | `benchmarks/yolox-megvii-up-recheck-20261127-01/native-c500-e300/`，含 `eval.log`、原始 `ckpt_best.pth` 和 `running_config.json` |
 | 第 280、285 轮统一复验及 EMA 的 BN 同步前后对照 | `a100-afs` | `benchmarks/yolox-e286-ema-sync-replay-20261127-01/`，`pair-03/` 保存前后权重及 `capture.json`，`unified-fp32/` 保存六份完整评估日志和 [paired-metrics.json 的副本](yolox-s-noaug-ema.json) |
