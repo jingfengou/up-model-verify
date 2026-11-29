@@ -73,6 +73,7 @@ FAIR Torch7 源码的 `comparison.json` 记录完整验证集最高单裁剪 Top
 | --- | --- | --- |
 | NVIDIA 主结果 · A800 8×8 · 39.345 AP | `a800-afs` | `runs/yolox-s-up-official-20261127-02-a8008/`，最佳权重 `outputs/checkpoints/ckpt_best.pth`，逐轮验证 `outputs/results/metrics.json` |
 | 同配方四卡复跑 · A800 4×16 | `a800-afs` | `runs/yolox-s-megvii-a8004-20261128-01/`，源码 `main-ef2cdfc.tar`，日志 `logs/train.log`，权重 `outputs/checkpoints/` |
+| C500 主结果 · 4×16 · 39.406 AP | `c500-afs` | `runs/yolox-s-up-repair-20261127-01/yolox-s-up-official-20261127-02-c500/`，最佳权重 `outputs/checkpoints/ckpt_best.pth`，末轮权重 `outputs/checkpoints/ckpt_e300.pth`，完整验证 `outputs/results/metrics.json`，日志 `logs/train.log` |
 | 旧 A100 最佳权重与 Megvii 源码最佳权重的统一复验 | `a800-afs` | `benchmarks/yolox-megvii-up-recheck-20261127-01/`，结果分别为 `native-model-e299.log`、`validation-megvii-positive.log` |
 | 旧 C500 最佳权重的同口径复验 | `a800-afs` | `benchmarks/yolox-megvii-up-recheck-20261127-01/native-c500-e300/`，含 `eval.log`、原始 `ckpt_best.pth` 和 `running_config.json` |
 | 第 280、285 轮统一复验及 EMA 的 BN 同步前后对照 | `a100-afs` | `benchmarks/yolox-e286-ema-sync-replay-20261127-01/`，`pair-03/` 保存前后权重及 `capture.json`，`unified-fp32/` 保存六份完整评估日志和 [paired-metrics.json 的副本](yolox-s-noaug-ema.json) |
