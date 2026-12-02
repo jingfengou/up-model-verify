@@ -1,4 +1,21 @@
-# 从权重重跑验证
+# 验证脚本说明
+
+本目录的脚本只负责复跑和计分，不负责训练，也不自动下载数据、权重或外部源码。请先读根目录 [README](../README.md) 的“验证工作流”和 [results/artifacts.md](../results/artifacts.md) 的归档索引，再选择下面的任务。
+
+## 入口选择
+
+| 目标 | 脚本 |
+|---|---|
+| 改版 UP 的分类/检测验证 | eval_up.py |
+| YOLOX-S 统一口径评估 | eval_yolox.py |
+| YOLO26s 作者源码评估 | eval_ultralytics.py |
+| DETR 作者源码评估 | 直接运行归档的 Meta main.py |
+| 冻结 COCO 预测离线计分 | score_coco.py |
+| ResNet50 BN 重估和 checkpoint sweep | sweep_resnet50.py |
+
+所有输出写入新的本地目录。运行时应保存命令、源码 commit、配置、设备和环境版本，结果回填到平台 JSON 前先运行 `python generate_summary.py --check`。
+
+
 
 从[归档索引](../results/artifacts.md)定位源码、权重和运行配置。命令使用相应平台的 Linux Python 环境，变量均指向该机器上的文件。验证从可信归档读取 checkpoint。输出写到新的本地目录。
 
