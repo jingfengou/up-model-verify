@@ -1,10 +1,12 @@
 # UP 模型精度验证
 
-使用模型作者的公开配方，对比改版 UP 在 NVIDIA A100/A800 和沐曦 C500 上训练所得的精度，并记录作者源码复跑结果。覆盖四个模型家族、五项任务。
+这个仓库只负责一件事：**把 UP-MultiVendor 的训练结果、模型作者源码结果和硬件平台结果放在同一套可复核的评测协议下比较**。
 
-## 精度对比
+- 训练、模型注册、设备后端和推理入口在 [UP-MultiVendor](https://github.com/jingfengou/UP-MultiVendor)。
+- 本仓库保存跨平台精度表、权重与配置归档、独立验证脚本、冻结预测和离线评分结果。
+- 结果表由 `cuda/results.json`、`mx-c500/results.json`、`author-source/results.json` 和 `results/official.json` 驱动；不要手工改表格后跳过生成检查。
 
-下表汇总截至 **2026-11-29（北京时间）** 的 10 组已完训改版 UP 主结果和 5 项作者源码复跑结果。分类评估使用 ImageNet-1K val 的 50,000 张图，检测评估使用 COCO val2017 的 5,000 张图。ResNet50（FAIR）按训练验证的最高 Top-1 选取 checkpoint。YOLOX-S、YOLO26s 和改版 UP 的 DETR 采用训练选中的最佳 checkpoint。DETR 作者源码采用 150 轮的末轮 checkpoint。
+## 1. 先看结果，再看复现路径
 
 <!-- accuracy:start -->
 
@@ -18,46 +20,95 @@
 
 <!-- accuracy:end -->
 
-单元格依次给出精度、绝对差和相对差。相对差 = `(实测 − 官方) / 官方 × 100%`，验收阈值为绝对相对差 ≤ 5%。[完整官方配置、出处和实跑差异](results/recipes.md)
+表格单元格依次给出精度、绝对差和相对差；相对差 = `(实测 − 官方) / 官方 × 100%`。当前验收阈值为绝对相对差不超过 5%。完整配方、数据集、checkpoint 选择和历史实验见 [results/recipes.md](results/recipes.md)，权重和运行目录见 [results/artifacts.md](results/artifacts.md)。
 
-YOLOX-S 的 NVIDIA 主结果取修复配方在 A800（8×8）从头训练的最佳权重，达到 **39.345 AP**；C500 修复配方使用 4×16 从头训练，最佳权重为第 292 轮的 **39.406 AP**。两组均达到官方精度 5% 误差要求。上一版 A100 的 37.615 AP 和旧 C500 的 37.717 AP 仍保留于平台历史记录。YOLOX-S 作者源码对最佳权重独立验证后，用 pycocotools 对同一份 COCO 预测重算得到 **40.630 AP**。YOLO26s 检测作者源码的 **47.308 AP** 来自同一份完整预测的双评估器复核。ResNet50 的历史 MSRA 配方和复验见[历史结果](results/recipes.md#resnet50-msra-历史复验)。
+## 2. 快速检查仓库是否一致
 
-## FAIR 与 Megvii 复跑进度
-
-**截至 2026-11-29（北京时间）**。YOLOX-S 修复配方使用全局 batch 64、AMP，共 300 轮。A800 四卡复跑使用 UP-MultiVendor `ef2cdfc`，从头训练，首次 COCO 验证在第 10 轮结束时进行。
-
-| 任务 | 实现与平台 | 当前轮次 | 阶段最佳 | 预计完成（北京时间） |
-| --- | --- | --- | --- | --- |
-| YOLOX-S · 修复配方 | 原生 UP · A800（8×8） | 300 / 300 | 39.345 AP（第 300 轮） | 已完成，11 月 28 日 20:22 |
-| YOLOX-S · 修复配方 | 原生 UP · A800（4×16） | 82 / 300（27.1%） | 29.404 AP（第 80 轮） | 约 11 月 30 日 15:48 |
-| YOLOX-S · 修复配方 | 原生 UP · 沐曦 C500（4×16） | 300 / 300 | 39.406 AP（第 292 轮） | 已完成，11 月 29 日 09:12 |
-| ResNet50 · FAIR | 改版 UP · A800（4×64） | 90 / 90 | 75.448% Top-1（第 90 轮） | 已完成 |
-| ResNet50 · FAIR | 改版 UP · 沐曦 C500（4×64） | 90 / 90 | 75.432% Top-1（第 85 轮） | 已完成 |
-| ResNet50 · FAIR | Torch7 源码 · A800（4×64） | 90 / 90 | 75.746% Top-1（第 88 轮） | 已完成，11 月 26 日 00:15 |
-| YOLOX-S · Megvii 配方 | 原生 UP · A100（4×16） | 300 / 300 | 37.615 AP（第 299 轮） | 已完成，11 月 26 日 22:40 |
-| YOLOX-S · Megvii 配方 | 原生 UP · 沐曦 C500（4×16） | 300 / 300 | 37.717 AP（第 300 轮） | 已完成，11 月 26 日 23:36 |
-| YOLOX-S · Megvii 配方 | Megvii 源码 · A800（4×16） | 300 / 300 | 40.630 AP（第 293 轮） | 已完成，11 月 25 日 20:33 |
-
-三份旧 YOLOX-S 最佳权重在同一 Megvii 评估器上分别得到 **37.793 AP**（A100 训练）、**37.908 AP**（C500 训练）和 **40.636 AP**（源码训练）。[逐轮差距与修复内容](results/recipes.md#yolox-s-统一评测与修复) · [训练与验证归档](results/artifacts.md#yolox-s-统一评测与修复)
-
-## 评估环境
-
-| 平台 | GPU | 运行环境 |
-| --- | --- | --- |
-| NVIDIA | A100-SXM4-40GB、A800-SXM4-80GB | Python 3.12.3，PyTorch 2.10.0+cu126 |
-| 沐曦 | MetaX C500 64 GB | Python 3.12.11，PyTorch 2.10.0+metax3.8.1.0，MACA 3.8.1.3 |
-
-## 验证与复现
-
-- [运行验证](verification/README.md) 提供五项任务的权重复验命令，也支持用归档预测离线重算 COCO AP。
-- [NVIDIA](cuda/results.json)、[C500](mx-c500/results.json) 和[作者源码](author-source/results.json) 的记录包含评估范围、原始指标与 checkpoint SHA-256。[归档路径与取件方法](results/artifacts.md)
-- ResNet50（FAIR）的单批 GPU 计算、卷积反向和 BN 反向耗时已在 A100、A800 和 C500 上测量。[训练效率与源码对照](results/resnet50-fair-efficiency.md)
-
-在不加载模型的情况下，可以重建或校验首页的精度表。
+无需加载模型即可重建或检查首页结果表：
 
 ```sh
 python generate_summary.py
 python generate_summary.py --check
 ```
 
-首页汇总与分平台目录的组织方式参考 [model-verify](https://github.com/xumy1995/model-verify/tree/120d9af31fb022ccec71f1060eee892491341ca1)。
+`--check` 失败时先检查四份 JSON 是否完整、字段是否符合归档格式，再提交结果文档。脚本生成的首页表格是结果 JSON 的视图，不是新的数据源。
+
+## 3. 验证工作流
+
+每次新增平台或新 checkpoint 都按同一顺序执行：
+
+1. 固定源码 commit、YAML、数据集版本、环境版本和 checkpoint SHA-256。
+2. 用对应平台的推理脚本跑完整验证集，输出逐图预测或验证日志。
+3. 用统一评估器计分；COCO 预测可用 `verification/score_coco.py` 离线重算。
+4. 保存评估命令、实际配置、设备/驱动/Torch/SDK 版本和原始指标。
+5. 将结果写入对应平台目录的 `results.json`，再运行 `generate_summary.py --check`。
+6. 只有完整验证集、权重和配置都可追溯时，才更新首页主表。
+
+## 4. 最短验证命令
+
+下面的命令都需要把变量替换成当前机器上的路径；脚本不会替你下载数据、权重或厂商环境。
+
+### 4.1 改版 UP 的 ResNet50、YOLO26s、DETR
+
+```sh
+python verification/eval_up.py \
+  --source "$UP_SOURCE" --config "$EVAL_CONFIG" \
+  --weights "$WEIGHTS" --output "$OUT" --gpus "$GPUS"
+```
+
+`EVAL_CONFIG` 应从归档配置复制，并只调整本机数据根目录、清单和输出路径；不要改变模型、预处理、精度或评估集。
+
+### 4.2 YOLOX-S
+
+```sh
+PYTHONPATH="$UP_SOURCE:$MEGVII_SOURCE${PYTHONPATH:+:$PYTHONPATH}" \
+  python verification/eval_yolox.py --format up \
+  --up-config "$UP_CONFIG" --trust-up-checkpoint \
+  --weights "$UP_WEIGHTS" --coco "$COCO" --batch 16
+```
+
+统一口径是 COCO val2017 全部 5,000 张图、FP32、640 输入、置信度阈值 0.001、NMS IoU 阈值 0.65。Megvii 源码和 EMA 同步复验命令见 [verification/README.md](verification/README.md)。
+
+### 4.3 离线重算 COCO AP
+
+```sh
+python verification/score_coco.py \
+  --annotations "$COCO/annotations/instances_val2017.json" \
+  --predictions "$PREDICTIONS"
+```
+
+预测文件必须覆盖完整验证集；没有检测框的图片也要保留。该脚本用于冻结预测后的独立计分，不会替代模型推理或权重验收。
+
+## 5. 目录和文件职责
+
+| 路径 | 职责 |
+|---|---|
+| `verification/` | 可复跑的评估、评分、短训和一致性检查脚本 |
+| `cuda/results.json` | NVIDIA 运行环境和结果记录 |
+| `mx-c500/results.json` | 沐曦 C500 运行环境和结果记录 |
+| `author-source/results.json` | 模型作者源码复跑记录 |
+| `results/official.json` | 官方发布指标与来源 |
+| `results/recipes.md` | 官方配方、实际配方和历史差异说明 |
+| `results/artifacts.md` | checkpoint、日志、源码和 SHA-256 的归档索引 |
+| `results/resnet50-fair-efficiency.md` | ResNet50 训练/算子效率对照 |
+| `generate_summary.py` | 从 JSON 生成首页结果表并检查一致性 |
+
+## 6. 归档规范
+
+一条正式结果至少要能回答：使用了哪份源码、哪份 YAML、哪份权重、哪套数据、哪台设备、哪个环境、哪条命令，以及评估输出是否覆盖完整验证集。请同时记录：
+
+- Git commit、外部源码 commit 和配置文件 SHA-256；
+- checkpoint、预测文件和标注文件的 SHA-256；
+- 设备型号、驱动、Python、PyTorch、TorchVision、厂商 SDK 和评估器版本；
+- global batch、每卡 batch、精度模式、随机种子、输入尺寸、阈值和 NMS 设置；
+- 输出目录、日志位置、最佳 checkpoint 的选择规则和原始指标。
+
+只保留“通过”而不保存失败尝试会让结果无法审计；历史实验应放进 `results/` 归档，并在说明中标记是否属于主表。
+
+## 7. 详细入口
+
+- [验证脚本说明](verification/README.md)
+- [官方配方与实跑对齐](results/recipes.md)
+- [权重、日志和数据归档](results/artifacts.md)
+- [训练与算子效率](results/resnet50-fair-efficiency.md)
+- [主框架平台接入接口](https://github.com/jingfengou/UP-MultiVendor/blob/main/docs/platform/ADDING_VENDOR.md)
