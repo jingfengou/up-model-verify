@@ -101,7 +101,8 @@ if __name__ == "__main__":
     p.add_argument(
         "--reference",
         type=Path,
-        default=Path(__file__).resolve().parents[1] / "results/fp32-sgemm-a100.json",
+        required=True,
+        help="Path to your reference card calibration receipt",
     )
     args = p.parse_args()
     print(

@@ -77,11 +77,7 @@
   ],
   "total_measured_card_s": 6469.438965215,
   "mean_card_s": 646.9438965214999,
-  "fp32_factor": 1.5511807944425309,
-  "mean_a100_equivalent_card_s": 1003.5269473659667,
   "task": "classify",
   "platform": "c500",
-  "column": "c500",
-  "capacity": "fp32-sgemm-c500.json",
-  "reference": "fp32-sgemm-a100.json"
+  "column": "c500"
 }

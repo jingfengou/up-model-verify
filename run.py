@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent
 UP = ROOT / "vendor" / "UP-MultiVendor"
 
 
-def run(config_path):
+def run(config_path, up_root=UP):
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     unknown = config.keys() - {
         "experiment",
@@ -35,7 +35,7 @@ def run(config_path):
     gpus = config["gpus"]
     if type(gpus) is not int or gpus < 1:
         raise ValueError("gpus must be a positive integer")
-    if not (UP / "up" / "__main__.py").is_file():
+    if not (up_root / "up" / "__main__.py").is_file():
         raise FileNotFoundError(
             "Fetch the sources with git submodule update --init --recursive"
         )
@@ -66,7 +66,7 @@ def run(config_path):
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     os.environ.setdefault("YOLO_AUTOINSTALL", "false")
     os.environ["UP_PLATFORM"] = config["platform"]
-    sys.path.insert(0, str(UP))
+    sys.path.insert(0, str(up_root))
     from up.utils.general.yaml_loader import load_yaml
 
     recipe = load_yaml(str(recipe_path))
@@ -90,7 +90,7 @@ def run(config_path):
     resolved.write_text(yaml.safe_dump(recipe, sort_keys=False), encoding="utf-8")
     env = os.environ.copy()
     env["PYTHONPATH"] = os.pathsep.join(
-        filter(None, (str(UP), str(ROOT / "verification"), env.get("PYTHONPATH")))
+        filter(None, (str(up_root), str(ROOT / "verification"), env.get("PYTHONPATH")))
     )
     env["PLUGINPATH"] = ":".join(
         filter(None, (env.get("PLUGINPATH"), "experiment_hooks"))
@@ -125,4 +125,6 @@ def run(config_path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("config", type=Path)
-    run(parser.parse_args().config.resolve(strict=True))
+    parser.add_argument("--up-root", type=Path, default=UP, help="UP training source checkout")
+    args = parser.parse_args()
+    run(args.config.resolve(strict=True), args.up_root.resolve(strict=True))

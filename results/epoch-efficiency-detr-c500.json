@@ -77,11 +77,7 @@
   ],
   "total_measured_card_s": 47681.146468127,
   "mean_card_s": 4768.1146468127,
-  "fp32_factor": 1.5511807944425309,
-  "mean_a100_equivalent_card_s": 7396.2078658359915,
   "task": "detr",
   "platform": "c500",
-  "column": "c500",
-  "capacity": "fp32-sgemm-c500.json",
-  "reference": "fp32-sgemm-a100.json"
+  "column": "c500"
 }

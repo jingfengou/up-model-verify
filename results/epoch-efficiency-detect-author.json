@@ -77,11 +77,7 @@
   ],
   "total_measured_card_s": 6577.556123946,
   "mean_card_s": 657.7556123946,
-  "fp32_factor": 1.0,
-  "mean_a100_equivalent_card_s": 657.7556123946,
   "task": "detect",
   "platform": "a100",
-  "column": "author",
-  "capacity": "fp32-sgemm-a100.json",
-  "reference": "fp32-sgemm-a100.json"
+  "column": "author"
 }
