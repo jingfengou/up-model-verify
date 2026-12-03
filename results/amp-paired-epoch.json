@@ -1,0 +1,1735 @@
+{
+  "method": {
+    "date": "2026-12-03",
+    "world_size": 4,
+    "precision": "AMP",
+    "epochs_per_arm": 1,
+    "recipe": "Archived UP training entry point, source, full-schedule optimizer and scheduler, stopped after the first epoch. YOLOX random seed set to 42 for both arms. YOLO26 configured seed 0. Each original ran before its variant on the same GPUs.",
+    "torch": {
+      "a800": "2.10.0+cu126",
+      "c500": "2.10.0+metax3.8.1.0"
+    },
+    "unit": "GPU card-seconds, sum of per-device unions of non-communication compute kernel intervals. CPU and independent memory copies excluded. Wall seconds cover the profiled training loop through the final timing window, before validation.",
+    "ratios": "speed = A800 card_s / C500 card_s; normalized relative efficiency = speed / (C500 peak / A800 peak). FP32 matrix 30/19.5, FP16 matrix 240/312.",
+    "numerics": "Weight relative L2 = norm(modified - original) / norm(original), computed over named trainable-model parameters before validation, accumulated in FP64. Loss summaries use rank 0. Validation uses the recipe evaluation model. One paired run per platform.",
+    "training_batches": {
+      "yolox": {
+        "local": 16,
+        "global": 64
+      },
+      "detect": {
+        "local": 32,
+        "global": 128
+      },
+      "classify": {
+        "local": 64,
+        "global": 256
+      }
+    },
+    "classification_input": "Within each platform the original and modified order/shape signatures and all sampled full batches match. Across platforms the input signatures and sampled batches differ. ImageNet training view contained 1,281,167 candidate files. A800 excluded one image, C500 excluded three, consistently between arms. All four runs had 5,005 training steps per rank and 50,000 validation images."
+  },
+  "tasks": {
+    "yolox": {
+      "a800": {
+        "original": {
+          "steps": 1849,
+          "rank_gpu_s": [
+            147.60689393,
+            146.988626424,
+            147.744314326,
+            147.243576266
+          ],
+          "card_s": 589.583410946,
+          "wall_s": 2156.0947219009977,
+          "metrics": {
+            "bbox.AP": 1.169836810819051e-06,
+            "bbox.AP.5": 5.826375727069388e-06,
+            "bbox.AP.75": 6.83488631229879e-08,
+            "bbox.AP_S": 4.643513832691595e-06,
+            "bbox.AP_M": 1.2182808346953567e-05,
+            "bbox.AP_L": 2.978284328951184e-06,
+            "bbox.AR_1": 1.4560217836679899e-05,
+            "bbox.AR_10": 6.037688175524348e-05,
+            "bbox.AR": 0.0004985786076529886,
+            "bbox.AR_S": 5.4549675023212635e-05,
+            "bbox.AR_M": 0.000265914585012087,
+            "bbox.AR_L": 0.0014840280157948102
+          },
+          "probes_rank0": {}
+        },
+        "modified": {
+          "steps": 1849,
+          "rank_gpu_s": [
+            131.95935646,
+            132.262008134,
+            132.262892875,
+            132.276723551
+          ],
+          "card_s": 528.76098102,
+          "wall_s": 2097.517676814925,
+          "metrics": {
+            "bbox.AP": 2.567877130487361e-06,
+            "bbox.AP.5": 1.3134195691300107e-05,
+            "bbox.AP.75": 8.419147620392441e-08,
+            "bbox.AP_S": 5.944218139287289e-06,
+            "bbox.AP_M": 1.7677882381619794e-05,
+            "bbox.AP_L": 5.652650372662234e-06,
+            "bbox.AR_1": 1.8969254400692123e-05,
+            "bbox.AR_10": 9.930203744585292e-05,
+            "bbox.AR": 0.0007256358965903272,
+            "bbox.AR_S": 0.00010300603528319406,
+            "bbox.AR_M": 0.0004831453129196884,
+            "bbox.AR_L": 0.0019469540365308542
+          },
+          "probes_rank0": {
+            "focus_original_layout": 1849,
+            "matcher": 29564
+          }
+        },
+        "speedup": 1.115028211440018,
+        "initial_weights_equal": true,
+        "final_weights_equal": false,
+        "input_probes_equal_by_rank": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "order_signatures_equal_by_rank": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "resolution_sequences_equal_by_rank": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "loss_rank0": {
+          "first": [
+            18.51029396057129,
+            18.510292053222656
+          ],
+          "last": [
+            10.63772201538086,
+            10.858573913574219
+          ],
+          "mean": [
+            13.089018127478543,
+            13.088518616700572
+          ],
+          "max_abs_difference": 0.9167089462280273,
+          "first_differing_step_zero_based": 0
+        },
+        "weights": {
+          "relative_l2": 0.021965125016295176,
+          "max_abs": 0.06833364814519882,
+          "unequal_elements": 8968233,
+          "total_elements": 8968255
+        }
+      },
+      "c500": {
+        "original": {
+          "steps": 1849,
+          "rank_gpu_s": [
+            222.516666617,
+            224.469392875,
+            221.99678208,
+            221.484135494
+          ],
+          "card_s": 890.466977066,
+          "wall_s": 1672.4324061647058,
+          "metrics": {
+            "bbox.AP": 2.1009819238213505e-06,
+            "bbox.AP.5": 1.0820548884585891e-05,
+            "bbox.AP.75": 8.427576297057316e-08,
+            "bbox.AP_S": 9.038955610819109e-06,
+            "bbox.AP_M": 4.3222676913005745e-05,
+            "bbox.AP_L": 4.333102473173805e-06,
+            "bbox.AR_1": 3.997054745551244e-05,
+            "bbox.AR_10": 0.0001578351311712994,
+            "bbox.AR": 0.0007055292946676342,
+            "bbox.AR_S": 9.923398328690809e-05,
+            "bbox.AR_M": 0.00048247381144238515,
+            "bbox.AR_L": 0.001781166991559916
+          },
+          "probes_rank0": {}
+        },
+        "modified": {
+          "steps": 1849,
+          "rank_gpu_s": [
+            171.611379654,
+            172.76804025,
+            170.676515404,
+            172.349441316
+          ],
+          "card_s": 687.405376624,
+          "wall_s": 1591.6438837610185,
+          "metrics": {
+            "bbox.AP": 1.6529206784775092e-06,
+            "bbox.AP.5": 8.419733174522169e-06,
+            "bbox.AP.75": 6.98136109129827e-08,
+            "bbox.AP_S": 6.599810394589285e-06,
+            "bbox.AP_M": 2.310464227089777e-06,
+            "bbox.AP_L": 3.675761833922958e-06,
+            "bbox.AR_1": 8.583093625313168e-06,
+            "bbox.AR_10": 8.39811402246858e-05,
+            "bbox.AR": 0.000575305256398018,
+            "bbox.AR_S": 0.00012999071494893222,
+            "bbox.AR_M": 0.00043580445876980934,
+            "bbox.AR_L": 0.0014342876626251377
+          },
+          "probes_rank0": {
+            "focus_channels_last": 1849,
+            "matcher": 29564
+          }
+        },
+        "speedup": 1.29540298541056,
+        "initial_weights_equal": true,
+        "final_weights_equal": false,
+        "input_probes_equal_by_rank": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "order_signatures_equal_by_rank": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "resolution_sequences_equal_by_rank": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "loss_rank0": {
+          "first": [
+            18.575294494628906,
+            18.575294494628906
+          ],
+          "last": [
+            10.718389511108398,
+            10.734430313110352
+          ],
+          "mean": [
+            13.074325986009086,
+            13.051598201254498
+          ],
+          "max_abs_difference": 0.9043369293212891,
+          "first_differing_step_zero_based": 6
+        },
+        "weights": {
+          "relative_l2": 0.021316865968414297,
+          "max_abs": 0.04759987164288759,
+          "unequal_elements": 8968232,
+          "total_elements": 8968255
+        }
+      },
+      "comparison": {
+        "original_speed_ratio": 0.6621058681913378,
+        "modified_speed_ratio": 0.7692127513125694,
+        "relative_ratio_change_percent": 16.176700474474504,
+        "normalizations": {
+          "fp32_matrix": {
+            "old_percent": 43.03688143243696,
+            "new_percent": 49.998828835317006,
+            "change_pp": 6.961947402880055
+          },
+          "fp32_vector": {
+            "old_percent": 86.07376286487391,
+            "new_percent": 99.99765767063401,
+            "change_pp": 13.92389480576011
+          },
+          "fp16_matrix": {
+            "old_percent": 86.07376286487391,
+            "new_percent": 99.99765767063401,
+            "change_pp": 13.92389480576011
+          }
+        }
+      }
+    },
+    "detect": {
+      "a800": {
+        "original": {
+          "steps": 925,
+          "rank_gpu_s": [
+            157.156715438,
+            157.43739868,
+            156.855552107,
+            154.215964968
+          ],
+          "card_s": 625.665631193,
+          "wall_s": 1508.061220381176,
+          "metrics": {
+            "metrics/precision(B)": 0.56512,
+            "metrics/recall(B)": 0.42267,
+            "metrics/mAP50(B)": 0.43759,
+            "metrics/mAP50-95(B)": 0.31598,
+            "fitness": 0.31598,
+            "val/component_0": 1.54055,
+            "val/component_1": 2.05974,
+            "val/component_2": 0.00576
+          },
+          "probes_rank0": {}
+        },
+        "modified": {
+          "steps": 925,
+          "rank_gpu_s": [
+            145.632571033,
+            144.699662085,
+            143.905706171,
+            143.644682911
+          ],
+          "card_s": 577.8826222,
+          "wall_s": 1149.0261027209926,
+          "metrics": {
+            "metrics/precision(B)": 0.56022,
+            "metrics/recall(B)": 0.42465,
+            "metrics/mAP50(B)": 0.43897,
+            "metrics/mAP50-95(B)": 0.31726,
+            "fitness": 0.31726,
+            "val/component_0": 1.53829,
+            "val/component_1": 2.05389,
+            "val/component_2": 0.00575
+          },
+          "probes_rank0": {
+            "tal_k10": 925,
+            "tal_k5": 925,
+            "musgd_group": 916
+          }
+        },
+        "speedup": 1.0826863573282235,
+        "initial_weights_equal": true,
+        "final_weights_equal": false,
+        "input_probes_equal_by_rank": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "order_signatures_equal_by_rank": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "resolution_sequences_equal_by_rank": null,
+        "loss_rank0": {
+          "first": [
+            1101.347900390625,
+            1101.347900390625
+          ],
+          "last": [
+            78.55027770996094,
+            79.8444595336914
+          ],
+          "mean": [
+            667.7101299059069,
+            667.6401770431931
+          ],
+          "max_abs_difference": 8.468902587890625,
+          "first_differing_step_zero_based": 9
+        },
+        "weights": {
+          "relative_l2": 0.0035770234606578148,
+          "max_abs": 0.043011682108044624,
+          "unequal_elements": 10009723,
+          "total_elements": 10009784
+        }
+      },
+      "c500": {
+        "original": {
+          "steps": 925,
+          "rank_gpu_s": [
+            198.407274848,
+            201.156048873,
+            197.578294784,
+            198.468819608
+          ],
+          "card_s": 795.610438113,
+          "wall_s": 1641.8568003270775,
+          "metrics": {
+            "metrics/precision(B)": 0.56106,
+            "metrics/recall(B)": 0.42327,
+            "metrics/mAP50(B)": 0.438,
+            "metrics/mAP50-95(B)": 0.31599,
+            "fitness": 0.31599,
+            "val/component_0": 1.54004,
+            "val/component_1": 2.06071,
+            "val/component_2": 0.00577
+          },
+          "probes_rank0": {}
+        },
+        "modified": {
+          "steps": 925,
+          "rank_gpu_s": [
+            182.712682919,
+            182.109621577,
+            182.003100446,
+            182.554443281
+          ],
+          "card_s": 729.379848223,
+          "wall_s": 1254.1412779577076,
+          "metrics": {
+            "metrics/precision(B)": 0.57011,
+            "metrics/recall(B)": 0.42501,
+            "metrics/mAP50(B)": 0.43699,
+            "metrics/mAP50-95(B)": 0.31501,
+            "fitness": 0.31501,
+            "val/component_0": 1.54077,
+            "val/component_1": 2.05803,
+            "val/component_2": 0.00577
+          },
+          "probes_rank0": {
+            "tal_k10": 925,
+            "tal_k5": 925,
+            "musgd_group": 916
+          }
+        },
+        "speedup": 1.0908039755298404,
+        "initial_weights_equal": true,
+        "final_weights_equal": false,
+        "input_probes_equal_by_rank": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "order_signatures_equal_by_rank": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "resolution_sequences_equal_by_rank": null,
+        "loss_rank0": {
+          "first": [
+            1101.4677734375,
+            1101.464599609375
+          ],
+          "last": [
+            77.38887786865234,
+            76.18431091308594
+          ],
+          "mean": [
+            667.5000732999234,
+            667.6439694131387
+          ],
+          "max_abs_difference": 5.42425537109375,
+          "first_differing_step_zero_based": 0
+        },
+        "weights": {
+          "relative_l2": 0.0035540069030130005,
+          "max_abs": 0.032657381147146225,
+          "unequal_elements": 10009734,
+          "total_elements": 10009784
+        }
+      },
+      "comparison": {
+        "original_speed_ratio": 0.7863969616549162,
+        "modified_speed_ratio": 0.7922931016094081,
+        "relative_ratio_change_percent": 0.7497663701655055,
+        "normalizations": {
+          "fp32_matrix": {
+            "old_percent": 51.115802507569555,
+            "new_percent": 51.49905160461152,
+            "change_pp": 0.3832490970419733
+          },
+          "fp32_vector": {
+            "old_percent": 102.23160501513911,
+            "new_percent": 102.99810320922305,
+            "change_pp": 0.7664981940839466
+          },
+          "fp16_matrix": {
+            "old_percent": 102.23160501513911,
+            "new_percent": 102.99810320922305,
+            "change_pp": 0.7664981940839466
+          }
+        }
+      }
+    },
+    "classify": {
+      "a800": {
+        "original": {
+          "steps": 5005,
+          "rank_gpu_s": [
+            143.380896147,
+            139.506241416,
+            134.388421785,
+            139.864408526
+          ],
+          "card_s": 557.1399678739999,
+          "wall_s": 2178.047373119043,
+          "metrics": {
+            "metrics/accuracy_top1": 0.47866,
+            "metrics/accuracy_top5": 0.72728,
+            "fitness": 0.60297,
+            "val/component_0": 2.34566
+          },
+          "probes_rank0": {}
+        },
+        "modified": {
+          "steps": 5005,
+          "rank_gpu_s": [
+            133.456482281,
+            127.503858735,
+            124.41479011,
+            124.930487794
+          ],
+          "card_s": 510.30561892000003,
+          "wall_s": 1893.5048440301325,
+          "metrics": {
+            "metrics/accuracy_top1": 0.48182,
+            "metrics/accuracy_top5": 0.73,
+            "fitness": 0.60591,
+            "val/component_0": 2.32398
+          },
+          "probes_rank0": {
+            "musgd_group": 5002
+          }
+        },
+        "speedup": 1.0917770591143383,
+        "initial_weights_equal": true,
+        "final_weights_equal": false,
+        "input_probes_equal_by_rank": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "order_signatures_equal_by_rank": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "resolution_sequences_equal_by_rank": null,
+        "loss_rank0": {
+          "first": [
+            27.896728515625,
+            27.896728515625
+          ],
+          "last": [
+            15.066718101501465,
+            13.802695274353027
+          ],
+          "mean": [
+            14.846752547265051,
+            14.672771678223357
+          ],
+          "max_abs_difference": 2.351637840270996,
+          "first_differing_step_zero_based": 3
+        },
+        "weights": {
+          "relative_l2": 1.394384246846368,
+          "max_abs": 20.72427225112915,
+          "unequal_elements": 6724008,
+          "total_elements": 6724008
+        }
+      },
+      "c500": {
+        "original": {
+          "steps": 5005,
+          "rank_gpu_s": [
+            161.095204352,
+            159.850758656,
+            163.542729432,
+            161.78257792
+          ],
+          "card_s": 646.27127036,
+          "wall_s": 2153.56270695664,
+          "metrics": {
+            "metrics/accuracy_top1": 0.4827,
+            "metrics/accuracy_top5": 0.72914,
+            "fitness": 0.60592,
+            "val/component_0": 2.32908
+          },
+          "probes_rank0": {}
+        },
+        "modified": {
+          "steps": 5005,
+          "rank_gpu_s": [
+            181.872808192,
+            146.037250023,
+            155.09627392,
+            145.080516608
+          ],
+          "card_s": 628.086848743,
+          "wall_s": 1915.7353925406933,
+          "metrics": {
+            "metrics/accuracy_top1": 0.48168,
+            "metrics/accuracy_top5": 0.72836,
+            "fitness": 0.60502,
+            "val/component_0": 2.32653
+          },
+          "probes_rank0": {
+            "musgd_group": 5003
+          }
+        },
+        "speedup": 1.028952081473116,
+        "initial_weights_equal": true,
+        "final_weights_equal": false,
+        "input_probes_equal_by_rank": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "order_signatures_equal_by_rank": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "resolution_sequences_equal_by_rank": null,
+        "loss_rank0": {
+          "first": [
+            27.7724609375,
+            27.7724609375
+          ],
+          "last": [
+            14.584491729736328,
+            14.090108871459961
+          ],
+          "mean": [
+            14.807419756337717,
+            14.805035661245798
+          ],
+          "max_abs_difference": 1.9183483123779297,
+          "first_differing_step_zero_based": 3
+        },
+        "weights": {
+          "relative_l2": 1.3899868176795316,
+          "max_abs": 19.352169513702393,
+          "unequal_elements": 6724008,
+          "total_elements": 6724008
+        }
+      },
+      "comparison": {
+        "original_speed_ratio": 0.8620837617671752,
+        "modified_speed_ratio": 0.8124762044314136,
+        "relative_ratio_change_percent": -5.754377884820805,
+        "normalizations": {
+          "fp32_matrix": {
+            "old_percent": 56.035444514866384,
+            "new_percent": 52.81095328804188,
+            "change_pp": -3.224491226824504
+          },
+          "fp32_vector": {
+            "old_percent": 112.07088902973277,
+            "new_percent": 105.62190657608376,
+            "change_pp": -6.448982453649008
+          },
+          "fp16_matrix": {
+            "old_percent": 112.07088902973277,
+            "new_percent": 105.62190657608376,
+            "change_pp": -6.448982453649008
+          }
+        }
+      }
+    }
+  },
+  "rank_audit": {
+    "a800": {
+      "yolox": {
+        "orig": [
+          {
+            "rank": 0,
+            "device": "NVIDIA A800-SXM4-80GB",
+            "torch": "2.10.0+cu126",
+            "initial_weights": "4185ec5e29724d8dedb109d05e8ab73b31c56c955397f5ec207770d2d839ec75",
+            "training_wall_s": 2156.0213825458195,
+            "final_weights": "606ac281cf920a3a17e7c35481e4adec9799fa2aef965e0a46733c361e58b340",
+            "probes": {},
+            "batch_sha256": {
+              "0": "27676784646c7e1656001130047825dd5a1ea4e613e6bf2b7af5fa4c58c812e9",
+              "15": "24212a47352a1eef557d7f41bcdb06878284a7f06a1fd815e2c7ecf7b1c30bac",
+              "127": "abbd84ecc3df41d1ab3b5efcdca103c3cf63429bd859ce23c880c9af3d57b60e",
+              "511": "b7a1ea4121b25217fafe403deb2dcb5a9ea18ee637ce25e3faf2fde754998e59",
+              "923": "2e9f32f09c4e3d722bc0b7ffb32076ad68e1137a444f58948e17c8fc6a740c90",
+              "1847": "d81639f2f0274dbab9026747060caad7c9ef87b0746551359895ef709a294893"
+            },
+            "order_shape_sha256": "58cbaaa7c4ebd2ef4f7c5bea7b0d494f4fe58f2dd71cc24554f2dbef6727f601",
+            "resolutions_sha256": "5f31f3433ec4fcb21d07894b8259eb32abcc0930ac611965967b916cc074c87d",
+            "windows": 116,
+            "compute_kernels": 13519931,
+            "communication_kernels": 6431
+          },
+          {
+            "rank": 1,
+            "device": "NVIDIA A800-SXM4-80GB",
+            "torch": "2.10.0+cu126",
+            "training_wall_s": 2156.0042624499183,
+            "probes": {},
+            "batch_sha256": {
+              "0": "73524c45ec88ed95ce056b02e8e25167ac51303371dfd4e729b8433f17c6eebc",
+              "15": "6034305301977091507fd1dfa1a70acf4d45c325e3358d8902c8a961dabbe88c",
+              "127": "23d7140481299e719ea5331574eee8a7b30515f2f88ec587d19615f4ced5abf9",
+              "511": "2c194deaf80d1bcc7ce8f182f7ef12089a021cc95c337d3a693fa597f65caeb8",
+              "923": "e8039332a41664c1d8fca79e8b0c04f7b24f3e0c89a0b3083748fb3b011b0219",
+              "1847": "40053be3e35adae86cb63fb10fb15e56f3e927ec1924c0fafb34449a3e239cc5"
+            },
+            "order_shape_sha256": "d9494b97513851e2641036daddbf0424848a14cc43042c5f2b4f6c6c3f3a63df",
+            "resolutions_sha256": "5f31f3433ec4fcb21d07894b8259eb32abcc0930ac611965967b916cc074c87d",
+            "windows": 116,
+            "compute_kernels": 13522680,
+            "communication_kernels": 6437
+          },
+          {
+            "rank": 2,
+            "device": "NVIDIA A800-SXM4-80GB",
+            "torch": "2.10.0+cu126",
+            "training_wall_s": 2156.0863046757877,
+            "probes": {},
+            "batch_sha256": {
+              "0": "4d47f8ada37503b8bdd45004f65f351e61d16abdd800ee9f6c7bb5bdf6d3de04",
+              "15": "58938dad76834efe6b39a6c53d88648dae7a0601f9cbd182ded746781eb7520b",
+              "127": "cf825834a302a7288976dbca01f3a11327042b3702ab5ed2619626b4dc6a7733",
+              "511": "52bc04e37011fd4d403c32b2823a40998f984d16b00797afa2bb89db2a207cc4",
+              "923": "bd4ef12fc57aae267aca79a17086c03f60863e749435d1a5a84a2703bc3b5225",
+              "1847": "4ecb342203cbb02dbfc58ddf86d69a1c8c4658fbaecb2bad5a6fb94d65335807"
+            },
+            "order_shape_sha256": "22c09dc1e32081e1e691d43920e069257e0a4cd0df345e57da8cb05c4a2a258a",
+            "resolutions_sha256": "5f31f3433ec4fcb21d07894b8259eb32abcc0930ac611965967b916cc074c87d",
+            "windows": 116,
+            "compute_kernels": 13518807,
+            "communication_kernels": 6435
+          },
+          {
+            "rank": 3,
+            "device": "NVIDIA A800-SXM4-80GB",
+            "torch": "2.10.0+cu126",
+            "training_wall_s": 2156.0947219009977,
+            "probes": {},
+            "batch_sha256": {
+              "0": "ae374b61709fb151b8f47c66fbb2ae0d0e5411c929d620134c4ea7360b68ed80",
+              "15": "54cf8a9058e913b22374e7cd4b5ac72ebebf80dc3ae120ec45aa7f960e9a62d5",
+              "127": "9052df5449fbb103c187d270e5df4d7330abf6ef54646b44b51d6a3fb82bedb0",
+              "511": "5234dff107d0111176f0ccac93f9a78acab776c90b4c52374dfa5c60262f4033",
+              "923": "38717721e72b9969056d4b4560a47b07a95ae8846af7889e1d7d7bf456931c4a",
+              "1847": "1c47ca14871fdfbdbcb0d64d258b5e6123e71a768b507e82670aec8f903edb1b"
+            },
+            "order_shape_sha256": "35b7462cbce924ee6df9d3ba6ff0e4f72c05dd54d88272f089af8d7ff946c3cb",
+            "resolutions_sha256": "5f31f3433ec4fcb21d07894b8259eb32abcc0930ac611965967b916cc074c87d",
+            "windows": 116,
+            "compute_kernels": 13516098,
+            "communication_kernels": 6433
+          }
+        ],
+        "mod": [
+          {
+            "rank": 0,
+            "device": "NVIDIA A800-SXM4-80GB",
+            "torch": "2.10.0+cu126",
+            "initial_weights": "4185ec5e29724d8dedb109d05e8ab73b31c56c955397f5ec207770d2d839ec75",
+            "training_wall_s": 2097.29985638801,
+            "final_weights": "8a4f5cebaa349dd375da68016ccf1e063a1726c64b632ab31be440a3a37a8abd",
+            "probes": {
+              "focus_original_layout": 1849,
+              "matcher": 29564
+            },
+            "batch_sha256": {
+              "0": "27676784646c7e1656001130047825dd5a1ea4e613e6bf2b7af5fa4c58c812e9",
+              "15": "24212a47352a1eef557d7f41bcdb06878284a7f06a1fd815e2c7ecf7b1c30bac",
+              "127": "abbd84ecc3df41d1ab3b5efcdca103c3cf63429bd859ce23c880c9af3d57b60e",
+              "511": "b7a1ea4121b25217fafe403deb2dcb5a9ea18ee637ce25e3faf2fde754998e59",
+              "923": "2e9f32f09c4e3d722bc0b7ffb32076ad68e1137a444f58948e17c8fc6a740c90",
+              "1847": "d81639f2f0274dbab9026747060caad7c9ef87b0746551359895ef709a294893"
+            },
+            "order_shape_sha256": "58cbaaa7c4ebd2ef4f7c5bea7b0d494f4fe58f2dd71cc24554f2dbef6727f601",
+            "resolutions_sha256": "5f31f3433ec4fcb21d07894b8259eb32abcc0930ac611965967b916cc074c87d",
+            "windows": 116,
+            "compute_kernels": 12714676,
+            "communication_kernels": 6449
+          },
+          {
+            "rank": 1,
+            "device": "NVIDIA A800-SXM4-80GB",
+            "torch": "2.10.0+cu126",
+            "training_wall_s": 2097.3797855570447,
+            "probes": {
+              "focus_original_layout": 1849,
+              "matcher": 29568
+            },
+            "batch_sha256": {
+              "0": "73524c45ec88ed95ce056b02e8e25167ac51303371dfd4e729b8433f17c6eebc",
+              "15": "6034305301977091507fd1dfa1a70acf4d45c325e3358d8902c8a961dabbe88c",
+              "127": "23d7140481299e719ea5331574eee8a7b30515f2f88ec587d19615f4ced5abf9",
+              "511": "2c194deaf80d1bcc7ce8f182f7ef12089a021cc95c337d3a693fa597f65caeb8",
+              "923": "e8039332a41664c1d8fca79e8b0c04f7b24f3e0c89a0b3083748fb3b011b0219",
+              "1847": "40053be3e35adae86cb63fb10fb15e56f3e927ec1924c0fafb34449a3e239cc5"
+            },
+            "order_shape_sha256": "d9494b97513851e2641036daddbf0424848a14cc43042c5f2b4f6c6c3f3a63df",
+            "resolutions_sha256": "5f31f3433ec4fcb21d07894b8259eb32abcc0930ac611965967b916cc074c87d",
+            "windows": 116,
+            "compute_kernels": 12715869,
+            "communication_kernels": 6451
+          },
+          {
+            "rank": 2,
+            "device": "NVIDIA A800-SXM4-80GB",
+            "torch": "2.10.0+cu126",
+            "training_wall_s": 2097.517676814925,
+            "probes": {
+              "focus_original_layout": 1849,
+              "matcher": 29565
+            },
+            "batch_sha256": {
+              "0": "4d47f8ada37503b8bdd45004f65f351e61d16abdd800ee9f6c7bb5bdf6d3de04",
+              "15": "58938dad76834efe6b39a6c53d88648dae7a0601f9cbd182ded746781eb7520b",
+              "127": "cf825834a302a7288976dbca01f3a11327042b3702ab5ed2619626b4dc6a7733",
+              "511": "52bc04e37011fd4d403c32b2823a40998f984d16b00797afa2bb89db2a207cc4",
+              "923": "bd4ef12fc57aae267aca79a17086c03f60863e749435d1a5a84a2703bc3b5225",
+              "1847": "4ecb342203cbb02dbfc58ddf86d69a1c8c4658fbaecb2bad5a6fb94d65335807"
+            },
+            "order_shape_sha256": "22c09dc1e32081e1e691d43920e069257e0a4cd0df345e57da8cb05c4a2a258a",
+            "resolutions_sha256": "5f31f3433ec4fcb21d07894b8259eb32abcc0930ac611965967b916cc074c87d",
+            "windows": 116,
+            "compute_kernels": 12711631,
+            "communication_kernels": 6453
+          },
+          {
+            "rank": 3,
+            "device": "NVIDIA A800-SXM4-80GB",
+            "torch": "2.10.0+cu126",
+            "training_wall_s": 2097.313018281013,
+            "probes": {
+              "focus_original_layout": 1849,
+              "matcher": 29564
+            },
+            "batch_sha256": {
+              "0": "ae374b61709fb151b8f47c66fbb2ae0d0e5411c929d620134c4ea7360b68ed80",
+              "15": "54cf8a9058e913b22374e7cd4b5ac72ebebf80dc3ae120ec45aa7f960e9a62d5",
+              "127": "9052df5449fbb103c187d270e5df4d7330abf6ef54646b44b51d6a3fb82bedb0",
+              "511": "5234dff107d0111176f0ccac93f9a78acab776c90b4c52374dfa5c60262f4033",
+              "923": "38717721e72b9969056d4b4560a47b07a95ae8846af7889e1d7d7bf456931c4a",
+              "1847": "1c47ca14871fdfbdbcb0d64d258b5e6123e71a768b507e82670aec8f903edb1b"
+            },
+            "order_shape_sha256": "35b7462cbce924ee6df9d3ba6ff0e4f72c05dd54d88272f089af8d7ff946c3cb",
+            "resolutions_sha256": "5f31f3433ec4fcb21d07894b8259eb32abcc0930ac611965967b916cc074c87d",
+            "windows": 116,
+            "compute_kernels": 12714744,
+            "communication_kernels": 6451
+          }
+        ]
+      },
+      "detect": {
+        "orig": [
+          {
+            "rank": 0,
+            "device": "NVIDIA A800-SXM4-80GB",
+            "torch": "2.10.0+cu126",
+            "initial_weights": "5306f03f334901e13ee0355b968f465d5d3de9e4b39e63a51a4aa1e4fc6830bf",
+            "training_wall_s": 1508.0434358201455,
+            "final_weights": "5fe5a2720b56d4af762ed20d45a83ec2688df7297361b4a87cd208a3afc23f10",
+            "probes": {},
+            "batch_sha256": {
+              "0": "75233bd133e20505027b46d7b936567eb70b142d529218aeea2a159a0cfd7bdb",
+              "15": "857aa38d09cdc9d78b8d8c78b70c0ab52560caaf4b1d3b9ed795e4ee3ccb4147",
+              "127": "8cad2fc2aef42f86663c44bc96d1f997fde3be18207b1a79bb201060749d4d3f",
+              "511": "9e9848ce25138753ed281860cdf09ada4cfe16a3928fe519a48bed4b9227cd08",
+              "923": "dac295771ff06affaeb4376359f6ef991e4472346f40f8623f69e86557f43aed"
+            },
+            "order_shape_sha256": "c8c4217c996524ecc6bfacae9ffbac528f2b05922fe7db41cb1d6983cb4461b3",
+            "resolutions_sha256": null,
+            "windows": 58,
+            "compute_kernels": 15629337,
+            "communication_kernels": 5821
+          },
+          {
+            "rank": 1,
+            "device": "NVIDIA A800-SXM4-80GB",
+            "torch": "2.10.0+cu126",
+            "training_wall_s": 1507.919785552891,
+            "probes": {},
+            "batch_sha256": {
+              "0": "7dec2b85720a649aa6f70803a40ee94e7d0a1b2f1feb53b11adcecb81b307445",
+              "15": "d056dda539d0eea63ed261e8bfd8bb5e547988af0a6e1c2c597d502d68d0e8f2",
+              "127": "714e75de457e95712f6085c766646fe8046de83eb5fdb0f7f1f04b593d42f875",
+              "511": "90b9a85b61501394a5b64f75ecd11b7eccd4eea630f386a7ad08bcfe8e1e09b9",
+              "923": "9e7a6b5012db1db62047d85782f00518376478e176a61a3b58fd318c2c08fbe2"
+            },
+            "order_shape_sha256": "c492eeb066700454b14c6f7e234b68eb4edc46ddb743f48cb1471967f0ca2668",
+            "resolutions_sha256": null,
+            "windows": 58,
+            "compute_kernels": 15628668,
+            "communication_kernels": 5821
+          },
+          {
+            "rank": 2,
+            "device": "NVIDIA A800-SXM4-80GB",
+            "torch": "2.10.0+cu126",
+            "training_wall_s": 1508.0269717660267,
+            "probes": {},
+            "batch_sha256": {
+              "0": "15fc6fcfc915bac0d4aad473dda3db631f3480d85924db44f8c0b0a344e5ca56",
+              "15": "2667de1ab5a81ec905f17231e5ca263dd413367002deb97acb110a0ecec697be",
+              "127": "12a34d2fbddc6dfb2e3416572edfa9aa51edd59edd0d2cd8df7643fae274d3e7",
+              "511": "7ae030d7e958a958fbda297e388bc0e66d3b48cdc2907d68e6836e96de8afb50",
+              "923": "b089c4951dcedd40c96939ff6515e3248e6c73b3db07332ff13ec344f875fd55"
+            },
+            "order_shape_sha256": "349b55be2b77d78b9e1677b6c1866a356dfa180cb281f8a92358396c185cb421",
+            "resolutions_sha256": null,
+            "windows": 58,
+            "compute_kernels": 15628080,
+            "communication_kernels": 5821
+          },
+          {
+            "rank": 3,
+            "device": "NVIDIA A800-SXM4-80GB",
+            "torch": "2.10.0+cu126",
+            "training_wall_s": 1508.061220381176,
+            "probes": {},
+            "batch_sha256": {
+              "0": "b3ae01a27b583b8eca06301eedec6a10837207ca00604d2bcf19e83bada37ccc",
+              "15": "856e128ba873b110f4cb14b9cfc6f0b039aec17f4070ce663c8772d28083e39f",
+              "127": "7c0a380be5eb37a0dc7441b861e7b2059427ba977081a1d78aa4f65b680a8c96",
+              "511": "1e519ce546b772e47066dd44df0da54a6366fdaaeb382fcf2e51211e8b91bff8",
+              "923": "8751583278ba6c9aecb26c210efef800b33910c4afe706c4bd1a312439bb636a"
+            },
+            "order_shape_sha256": "8aa0f620fa5744031b54490f8f5b9e1e47e236d0e8bcd431d7bf6a8ed17bb3e0",
+            "resolutions_sha256": null,
+            "windows": 58,
+            "compute_kernels": 15626585,
+            "communication_kernels": 5821
+          }
+        ],
+        "mod": [
+          {
+            "rank": 0,
+            "device": "NVIDIA A800-SXM4-80GB",
+            "torch": "2.10.0+cu126",
+            "initial_weights": "5306f03f334901e13ee0355b968f465d5d3de9e4b39e63a51a4aa1e4fc6830bf",
+            "training_wall_s": 1148.9360087250825,
+            "final_weights": "ccbd1174b8be826b28826132114d6452e9514c4487fd15c2cceb2d59d7860e8c",
+            "probes": {
+              "tal_k10": 925,
+              "tal_k5": 925,
+              "musgd_group": 916
+            },
+            "batch_sha256": {
+              "0": "75233bd133e20505027b46d7b936567eb70b142d529218aeea2a159a0cfd7bdb",
+              "15": "857aa38d09cdc9d78b8d8c78b70c0ab52560caaf4b1d3b9ed795e4ee3ccb4147",
+              "127": "8cad2fc2aef42f86663c44bc96d1f997fde3be18207b1a79bb201060749d4d3f",
+              "511": "9e9848ce25138753ed281860cdf09ada4cfe16a3928fe519a48bed4b9227cd08",
+              "923": "dac295771ff06affaeb4376359f6ef991e4472346f40f8623f69e86557f43aed"
+            },
+            "order_shape_sha256": "c8c4217c996524ecc6bfacae9ffbac528f2b05922fe7db41cb1d6983cb4461b3",
+            "resolutions_sha256": null,
+            "windows": 58,
+            "compute_kernels": 11560479,
+            "communication_kernels": 5828
+          },
+          {
+            "rank": 1,
+            "device": "NVIDIA A800-SXM4-80GB",
+            "torch": "2.10.0+cu126",
+            "training_wall_s": 1148.7471284021158,
+            "probes": {
+              "tal_k10": 925,
+              "tal_k5": 925,
+              "musgd_group": 916
+            },
+            "batch_sha256": {
+              "0": "7dec2b85720a649aa6f70803a40ee94e7d0a1b2f1feb53b11adcecb81b307445",
+              "15": "d056dda539d0eea63ed261e8bfd8bb5e547988af0a6e1c2c597d502d68d0e8f2",
+              "127": "714e75de457e95712f6085c766646fe8046de83eb5fdb0f7f1f04b593d42f875",
+              "511": "90b9a85b61501394a5b64f75ecd11b7eccd4eea630f386a7ad08bcfe8e1e09b9",
+              "923": "9e7a6b5012db1db62047d85782f00518376478e176a61a3b58fd318c2c08fbe2"
+            },
+            "order_shape_sha256": "c492eeb066700454b14c6f7e234b68eb4edc46ddb743f48cb1471967f0ca2668",
+            "resolutions_sha256": null,
+            "windows": 58,
+            "compute_kernels": 11560635,
+            "communication_kernels": 5825
+          },
+          {
+            "rank": 2,
+            "device": "NVIDIA A800-SXM4-80GB",
+            "torch": "2.10.0+cu126",
+            "training_wall_s": 1149.0261027209926,
+            "probes": {
+              "tal_k10": 925,
+              "tal_k5": 925,
+              "musgd_group": 916
+            },
+            "batch_sha256": {
+              "0": "15fc6fcfc915bac0d4aad473dda3db631f3480d85924db44f8c0b0a344e5ca56",
+              "15": "2667de1ab5a81ec905f17231e5ca263dd413367002deb97acb110a0ecec697be",
+              "127": "12a34d2fbddc6dfb2e3416572edfa9aa51edd59edd0d2cd8df7643fae274d3e7",
+              "511": "7ae030d7e958a958fbda297e388bc0e66d3b48cdc2907d68e6836e96de8afb50",
+              "923": "b089c4951dcedd40c96939ff6515e3248e6c73b3db07332ff13ec344f875fd55"
+            },
+            "order_shape_sha256": "349b55be2b77d78b9e1677b6c1866a356dfa180cb281f8a92358396c185cb421",
+            "resolutions_sha256": null,
+            "windows": 58,
+            "compute_kernels": 11560527,
+            "communication_kernels": 5828
+          },
+          {
+            "rank": 3,
+            "device": "NVIDIA A800-SXM4-80GB",
+            "torch": "2.10.0+cu126",
+            "training_wall_s": 1148.8165468100924,
+            "probes": {
+              "tal_k10": 925,
+              "tal_k5": 925,
+              "musgd_group": 916
+            },
+            "batch_sha256": {
+              "0": "b3ae01a27b583b8eca06301eedec6a10837207ca00604d2bcf19e83bada37ccc",
+              "15": "856e128ba873b110f4cb14b9cfc6f0b039aec17f4070ce663c8772d28083e39f",
+              "127": "7c0a380be5eb37a0dc7441b861e7b2059427ba977081a1d78aa4f65b680a8c96",
+              "511": "1e519ce546b772e47066dd44df0da54a6366fdaaeb382fcf2e51211e8b91bff8",
+              "923": "8751583278ba6c9aecb26c210efef800b33910c4afe706c4bd1a312439bb636a"
+            },
+            "order_shape_sha256": "8aa0f620fa5744031b54490f8f5b9e1e47e236d0e8bcd431d7bf6a8ed17bb3e0",
+            "resolutions_sha256": null,
+            "windows": 58,
+            "compute_kernels": 11560126,
+            "communication_kernels": 5834
+          }
+        ]
+      },
+      "classify": {
+        "orig": [
+          {
+            "rank": 0,
+            "device": "NVIDIA A800-SXM4-80GB",
+            "torch": "2.10.0+cu126",
+            "initial_weights": "a691b5c37dfeae1f763f6ba3aba2eed9837d8844d0ada5000df97a9d5e18e767",
+            "training_wall_s": 2178.047373119043,
+            "final_weights": "46417ed8684ceab8a3162d0e088ead0c61847e660d0566159879820f89157999",
+            "probes": {},
+            "batch_sha256": {
+              "0": "d06ee9b28d6f0c2983e15fa7eaa40d2288730eb02cf0be07188ee6967a4d4c42",
+              "15": "54fea98bfee07ef42ac370aadb5dc398bd50350ad0cd3200cecdc4419a3c2e53",
+              "127": "4469e531f38f5c9480cb217e9b44d7adb5d440cabe6808440a5d55df60fe3887",
+              "511": "08c928e9007565a3ae0988b566d0cc1ef6888e9f283fb66ea35f276a49b6e4fd",
+              "923": "259ee72c85f8aca4cdd0fc8a9b0e72fc376226d426c03c6703a9dbb95f6b0353",
+              "1847": "1f82f24c61c85304a77808d34e0967d8f8b6f78bf35881ce5c90d7575e02c3fc",
+              "5003": "bc7434f04b18cdb4bcf8d70df6ff5bfb37c01cf15f25b00f2803ebb73a801c8d"
+            },
+            "order_shape_sha256": "8d99760075c58d831d9e3a6285ab47a0dd925ed8b4e87b8ef92539880168c9cf",
+            "resolutions_sha256": null,
+            "windows": 313,
+            "compute_kernels": 22228864,
+            "communication_kernels": 24974
+          },
+          {
+            "rank": 1,
+            "device": "NVIDIA A800-SXM4-80GB",
+            "torch": "2.10.0+cu126",
+            "training_wall_s": 2175.33045972907,
+            "probes": {},
+            "batch_sha256": {
+              "0": "3fa96c3fda5ec29143df4e4246f69cc26a47bcf37f7f5b40a5e2fbefa69dbbce",
+              "15": "62bd90b197d6c91c963d6e90ab19241c171c9e871e412f7a6a3f46ff2b1a0abf",
+              "127": "d9f7fffef0c2d349c162bae0ffff0a8613dde362a18f83930776680b2c36e3a5",
+              "511": "84e4b40022ecf5519f545a20db4e859859e58761bb40356d15eccd2e8805e253",
+              "923": "074ea89824dfbb098d834b5833d09e90b5f898885db075088cbdb14769cf66da",
+              "1847": "89107e46081f0fe32bc52024dd969ae6f5c9a218a0ee03a2b1c2cf04a33c4096",
+              "5003": "d02c0ab3ac1fb488f14e3ccb5f91a2efe0e3e1a9a74d9137e2e459e7ed5ce530"
+            },
+            "order_shape_sha256": "30c77c9144872a05c8c8c786a14ee5a12c5fe6a7b88b66c46e35787fe2973e26",
+            "resolutions_sha256": null,
+            "windows": 313,
+            "compute_kernels": 22229587,
+            "communication_kernels": 24932
+          },
+          {
+            "rank": 2,
+            "device": "NVIDIA A800-SXM4-80GB",
+            "torch": "2.10.0+cu126",
+            "training_wall_s": 2175.2522916430607,
+            "probes": {},
+            "batch_sha256": {
+              "0": "26e0d1b61abef1c064e96540964f6af0a0891ab9e29d96194cacaa5203026d8f",
+              "15": "1fd83668eee7dbc7b68b845158bda5c4488aa1c7ccfe88ff162929dd6a93562e",
+              "127": "3cb49bc7d7ac8256e2b9612e81a3477b70930ed3bbc0fb3ca15f7f2ac53a3822",
+              "511": "3dd8b80c64b63aaf62ccfe5cae138f14bbd629ebe617bd5518d435fd4b77d8a5",
+              "923": "183ad86b42de276c9e68abd30821d29f0fa3d40b0f82724b9c6838a29dc91352",
+              "1847": "0bc7d2a315865b70391e8dede970e581bcbb80c1789e36091c1c78e908b7d8eb",
+              "5003": "168ff068d0a7c08a4e73398a9e74cb6f18788affc0b8c415082db98e358bb0d1"
+            },
+            "order_shape_sha256": "b4d88dbfcd7bd0f06682c6d8b888eb3968d946d7b7fe497cbeff9aed0d0144a5",
+            "resolutions_sha256": null,
+            "windows": 313,
+            "compute_kernels": 22227989,
+            "communication_kernels": 24947
+          },
+          {
+            "rank": 3,
+            "device": "NVIDIA A800-SXM4-80GB",
+            "torch": "2.10.0+cu126",
+            "training_wall_s": 2175.334873899119,
+            "probes": {},
+            "batch_sha256": {
+              "0": "89d9b209eda15d32d520cace5284a105c687c05357c376698909e040a4426721",
+              "15": "7304e894f060c1cd8cb701e95d47c843265d1366feae65a8e0139ab31f5def0e",
+              "127": "acfcefb7c04e932d2f139763853af61b358896bc83efc9454bb33c61d4a10006",
+              "511": "ac4e5565e71bfb6f3b4407b717d70a23f1f91d002edd7799e1e7e90295da8832",
+              "923": "f1bafac9d7df826dd6b6677b042da5d4191346c1a5c50bdcdd9e3e1dc7c33708",
+              "1847": "641b31106974504df07c9142817d616bf9e8395580f8e4e5a5cc8a92c8642692",
+              "5003": "b413f2e929361743de15186d77043a8d0dd5d02036a916d98bb87de9ae69e503"
+            },
+            "order_shape_sha256": "4a290dba9cc061b869080ea468e54a0332fcc5833ccd0f0f2d825a44363c40b0",
+            "resolutions_sha256": null,
+            "windows": 313,
+            "compute_kernels": 22228473,
+            "communication_kernels": 24917
+          }
+        ],
+        "mod": [
+          {
+            "rank": 0,
+            "device": "NVIDIA A800-SXM4-80GB",
+            "torch": "2.10.0+cu126",
+            "initial_weights": "a691b5c37dfeae1f763f6ba3aba2eed9837d8844d0ada5000df97a9d5e18e767",
+            "training_wall_s": 1893.5048440301325,
+            "final_weights": "ef5f556063ee7aaaf2360322d7e20e749ce3c4f39d2392a0ae3405d706dbb132",
+            "probes": {
+              "musgd_group": 5002
+            },
+            "batch_sha256": {
+              "0": "d06ee9b28d6f0c2983e15fa7eaa40d2288730eb02cf0be07188ee6967a4d4c42",
+              "15": "54fea98bfee07ef42ac370aadb5dc398bd50350ad0cd3200cecdc4419a3c2e53",
+              "127": "4469e531f38f5c9480cb217e9b44d7adb5d440cabe6808440a5d55df60fe3887",
+              "511": "08c928e9007565a3ae0988b566d0cc1ef6888e9f283fb66ea35f276a49b6e4fd",
+              "923": "259ee72c85f8aca4cdd0fc8a9b0e72fc376226d426c03c6703a9dbb95f6b0353",
+              "1847": "1f82f24c61c85304a77808d34e0967d8f8b6f78bf35881ce5c90d7575e02c3fc",
+              "5003": "bc7434f04b18cdb4bcf8d70df6ff5bfb37c01cf15f25b00f2803ebb73a801c8d"
+            },
+            "order_shape_sha256": "8d99760075c58d831d9e3a6285ab47a0dd925ed8b4e87b8ef92539880168c9cf",
+            "resolutions_sha256": null,
+            "windows": 313,
+            "compute_kernels": 18946128,
+            "communication_kernels": 24752
+          },
+          {
+            "rank": 1,
+            "device": "NVIDIA A800-SXM4-80GB",
+            "torch": "2.10.0+cu126",
+            "training_wall_s": 1893.4506882028654,
+            "probes": {
+              "musgd_group": 5002
+            },
+            "batch_sha256": {
+              "0": "3fa96c3fda5ec29143df4e4246f69cc26a47bcf37f7f5b40a5e2fbefa69dbbce",
+              "15": "62bd90b197d6c91c963d6e90ab19241c171c9e871e412f7a6a3f46ff2b1a0abf",
+              "127": "d9f7fffef0c2d349c162bae0ffff0a8613dde362a18f83930776680b2c36e3a5",
+              "511": "84e4b40022ecf5519f545a20db4e859859e58761bb40356d15eccd2e8805e253",
+              "923": "074ea89824dfbb098d834b5833d09e90b5f898885db075088cbdb14769cf66da",
+              "1847": "89107e46081f0fe32bc52024dd969ae6f5c9a218a0ee03a2b1c2cf04a33c4096",
+              "5003": "d02c0ab3ac1fb488f14e3ccb5f91a2efe0e3e1a9a74d9137e2e459e7ed5ce530"
+            },
+            "order_shape_sha256": "30c77c9144872a05c8c8c786a14ee5a12c5fe6a7b88b66c46e35787fe2973e26",
+            "resolutions_sha256": null,
+            "windows": 313,
+            "compute_kernels": 18946532,
+            "communication_kernels": 24750
+          },
+          {
+            "rank": 2,
+            "device": "NVIDIA A800-SXM4-80GB",
+            "torch": "2.10.0+cu126",
+            "training_wall_s": 1893.4872823890764,
+            "probes": {
+              "musgd_group": 5002
+            },
+            "batch_sha256": {
+              "0": "26e0d1b61abef1c064e96540964f6af0a0891ab9e29d96194cacaa5203026d8f",
+              "15": "1fd83668eee7dbc7b68b845158bda5c4488aa1c7ccfe88ff162929dd6a93562e",
+              "127": "3cb49bc7d7ac8256e2b9612e81a3477b70930ed3bbc0fb3ca15f7f2ac53a3822",
+              "511": "3dd8b80c64b63aaf62ccfe5cae138f14bbd629ebe617bd5518d435fd4b77d8a5",
+              "923": "183ad86b42de276c9e68abd30821d29f0fa3d40b0f82724b9c6838a29dc91352",
+              "1847": "0bc7d2a315865b70391e8dede970e581bcbb80c1789e36091c1c78e908b7d8eb",
+              "5003": "168ff068d0a7c08a4e73398a9e74cb6f18788affc0b8c415082db98e358bb0d1"
+            },
+            "order_shape_sha256": "b4d88dbfcd7bd0f06682c6d8b888eb3968d946d7b7fe497cbeff9aed0d0144a5",
+            "resolutions_sha256": null,
+            "windows": 313,
+            "compute_kernels": 18946190,
+            "communication_kernels": 24752
+          },
+          {
+            "rank": 3,
+            "device": "NVIDIA A800-SXM4-80GB",
+            "torch": "2.10.0+cu126",
+            "training_wall_s": 1893.4412587580737,
+            "probes": {
+              "musgd_group": 5002
+            },
+            "batch_sha256": {
+              "0": "89d9b209eda15d32d520cace5284a105c687c05357c376698909e040a4426721",
+              "15": "7304e894f060c1cd8cb701e95d47c843265d1366feae65a8e0139ab31f5def0e",
+              "127": "acfcefb7c04e932d2f139763853af61b358896bc83efc9454bb33c61d4a10006",
+              "511": "ac4e5565e71bfb6f3b4407b717d70a23f1f91d002edd7799e1e7e90295da8832",
+              "923": "f1bafac9d7df826dd6b6677b042da5d4191346c1a5c50bdcdd9e3e1dc7c33708",
+              "1847": "641b31106974504df07c9142817d616bf9e8395580f8e4e5a5cc8a92c8642692",
+              "5003": "b413f2e929361743de15186d77043a8d0dd5d02036a916d98bb87de9ae69e503"
+            },
+            "order_shape_sha256": "4a290dba9cc061b869080ea468e54a0332fcc5833ccd0f0f2d825a44363c40b0",
+            "resolutions_sha256": null,
+            "windows": 313,
+            "compute_kernels": 18946744,
+            "communication_kernels": 24752
+          }
+        ]
+      }
+    },
+    "c500": {
+      "yolox": {
+        "orig": [
+          {
+            "rank": 0,
+            "device": "MetaX C500",
+            "torch": "2.10.0+metax3.8.1.0",
+            "initial_weights": "4185ec5e29724d8dedb109d05e8ab73b31c56c955397f5ec207770d2d839ec75",
+            "training_wall_s": 1672.1909293308854,
+            "final_weights": "d69e111b8eb992ad0fe244679cbf7914ec85ff01f3d29279e848c3ac200e225c",
+            "probes": {},
+            "batch_sha256": {
+              "0": "27676784646c7e1656001130047825dd5a1ea4e613e6bf2b7af5fa4c58c812e9",
+              "15": "24212a47352a1eef557d7f41bcdb06878284a7f06a1fd815e2c7ecf7b1c30bac",
+              "127": "abbd84ecc3df41d1ab3b5efcdca103c3cf63429bd859ce23c880c9af3d57b60e",
+              "511": "b7a1ea4121b25217fafe403deb2dcb5a9ea18ee637ce25e3faf2fde754998e59",
+              "923": "2e9f32f09c4e3d722bc0b7ffb32076ad68e1137a444f58948e17c8fc6a740c90",
+              "1847": "d81639f2f0274dbab9026747060caad7c9ef87b0746551359895ef709a294893"
+            },
+            "order_shape_sha256": "58cbaaa7c4ebd2ef4f7c5bea7b0d494f4fe58f2dd71cc24554f2dbef6727f601",
+            "resolutions_sha256": "5f31f3433ec4fcb21d07894b8259eb32abcc0930ac611965967b916cc074c87d",
+            "windows": 116,
+            "compute_kernels": 13383824,
+            "communication_kernels": 6467
+          },
+          {
+            "rank": 1,
+            "device": "MetaX C500",
+            "torch": "2.10.0+metax3.8.1.0",
+            "training_wall_s": 1672.4324061647058,
+            "probes": {},
+            "batch_sha256": {
+              "0": "73524c45ec88ed95ce056b02e8e25167ac51303371dfd4e729b8433f17c6eebc",
+              "15": "6034305301977091507fd1dfa1a70acf4d45c325e3358d8902c8a961dabbe88c",
+              "127": "23d7140481299e719ea5331574eee8a7b30515f2f88ec587d19615f4ced5abf9",
+              "511": "2c194deaf80d1bcc7ce8f182f7ef12089a021cc95c337d3a693fa597f65caeb8",
+              "923": "e8039332a41664c1d8fca79e8b0c04f7b24f3e0c89a0b3083748fb3b011b0219",
+              "1847": "40053be3e35adae86cb63fb10fb15e56f3e927ec1924c0fafb34449a3e239cc5"
+            },
+            "order_shape_sha256": "d9494b97513851e2641036daddbf0424848a14cc43042c5f2b4f6c6c3f3a63df",
+            "resolutions_sha256": "5f31f3433ec4fcb21d07894b8259eb32abcc0930ac611965967b916cc074c87d",
+            "windows": 116,
+            "compute_kernels": 13384838,
+            "communication_kernels": 6467
+          },
+          {
+            "rank": 2,
+            "device": "MetaX C500",
+            "torch": "2.10.0+metax3.8.1.0",
+            "training_wall_s": 1672.4299619663507,
+            "probes": {},
+            "batch_sha256": {
+              "0": "4d47f8ada37503b8bdd45004f65f351e61d16abdd800ee9f6c7bb5bdf6d3de04",
+              "15": "58938dad76834efe6b39a6c53d88648dae7a0601f9cbd182ded746781eb7520b",
+              "127": "cf825834a302a7288976dbca01f3a11327042b3702ab5ed2619626b4dc6a7733",
+              "511": "52bc04e37011fd4d403c32b2823a40998f984d16b00797afa2bb89db2a207cc4",
+              "923": "bd4ef12fc57aae267aca79a17086c03f60863e749435d1a5a84a2703bc3b5225",
+              "1847": "4ecb342203cbb02dbfc58ddf86d69a1c8c4658fbaecb2bad5a6fb94d65335807"
+            },
+            "order_shape_sha256": "22c09dc1e32081e1e691d43920e069257e0a4cd0df345e57da8cb05c4a2a258a",
+            "resolutions_sha256": "5f31f3433ec4fcb21d07894b8259eb32abcc0930ac611965967b916cc074c87d",
+            "windows": 116,
+            "compute_kernels": 13380930,
+            "communication_kernels": 6467
+          },
+          {
+            "rank": 3,
+            "device": "MetaX C500",
+            "torch": "2.10.0+metax3.8.1.0",
+            "training_wall_s": 1672.3368288930506,
+            "probes": {},
+            "batch_sha256": {
+              "0": "ae374b61709fb151b8f47c66fbb2ae0d0e5411c929d620134c4ea7360b68ed80",
+              "15": "54cf8a9058e913b22374e7cd4b5ac72ebebf80dc3ae120ec45aa7f960e9a62d5",
+              "127": "9052df5449fbb103c187d270e5df4d7330abf6ef54646b44b51d6a3fb82bedb0",
+              "511": "5234dff107d0111176f0ccac93f9a78acab776c90b4c52374dfa5c60262f4033",
+              "923": "38717721e72b9969056d4b4560a47b07a95ae8846af7889e1d7d7bf456931c4a",
+              "1847": "1c47ca14871fdfbdbcb0d64d258b5e6123e71a768b507e82670aec8f903edb1b"
+            },
+            "order_shape_sha256": "35b7462cbce924ee6df9d3ba6ff0e4f72c05dd54d88272f089af8d7ff946c3cb",
+            "resolutions_sha256": "5f31f3433ec4fcb21d07894b8259eb32abcc0930ac611965967b916cc074c87d",
+            "windows": 116,
+            "compute_kernels": 13381774,
+            "communication_kernels": 6467
+          }
+        ],
+        "mod": [
+          {
+            "rank": 0,
+            "device": "MetaX C500",
+            "torch": "2.10.0+metax3.8.1.0",
+            "initial_weights": "4185ec5e29724d8dedb109d05e8ab73b31c56c955397f5ec207770d2d839ec75",
+            "training_wall_s": 1591.563779855147,
+            "final_weights": "efddd82e94f7c30fcdac2b7c5338c2bc73ba2fb5a6b10251a8d6e402354f74e6",
+            "probes": {
+              "focus_channels_last": 1849,
+              "matcher": 29564
+            },
+            "batch_sha256": {
+              "0": "27676784646c7e1656001130047825dd5a1ea4e613e6bf2b7af5fa4c58c812e9",
+              "15": "24212a47352a1eef557d7f41bcdb06878284a7f06a1fd815e2c7ecf7b1c30bac",
+              "127": "abbd84ecc3df41d1ab3b5efcdca103c3cf63429bd859ce23c880c9af3d57b60e",
+              "511": "b7a1ea4121b25217fafe403deb2dcb5a9ea18ee637ce25e3faf2fde754998e59",
+              "923": "2e9f32f09c4e3d722bc0b7ffb32076ad68e1137a444f58948e17c8fc6a740c90",
+              "1847": "d81639f2f0274dbab9026747060caad7c9ef87b0746551359895ef709a294893"
+            },
+            "order_shape_sha256": "58cbaaa7c4ebd2ef4f7c5bea7b0d494f4fe58f2dd71cc24554f2dbef6727f601",
+            "resolutions_sha256": "5f31f3433ec4fcb21d07894b8259eb32abcc0930ac611965967b916cc074c87d",
+            "windows": 116,
+            "compute_kernels": 12565757,
+            "communication_kernels": 6467
+          },
+          {
+            "rank": 1,
+            "device": "MetaX C500",
+            "torch": "2.10.0+metax3.8.1.0",
+            "training_wall_s": 1591.6438837610185,
+            "probes": {
+              "focus_channels_last": 1849,
+              "matcher": 29568
+            },
+            "batch_sha256": {
+              "0": "73524c45ec88ed95ce056b02e8e25167ac51303371dfd4e729b8433f17c6eebc",
+              "15": "6034305301977091507fd1dfa1a70acf4d45c325e3358d8902c8a961dabbe88c",
+              "127": "23d7140481299e719ea5331574eee8a7b30515f2f88ec587d19615f4ced5abf9",
+              "511": "2c194deaf80d1bcc7ce8f182f7ef12089a021cc95c337d3a693fa597f65caeb8",
+              "923": "e8039332a41664c1d8fca79e8b0c04f7b24f3e0c89a0b3083748fb3b011b0219",
+              "1847": "40053be3e35adae86cb63fb10fb15e56f3e927ec1924c0fafb34449a3e239cc5"
+            },
+            "order_shape_sha256": "d9494b97513851e2641036daddbf0424848a14cc43042c5f2b4f6c6c3f3a63df",
+            "resolutions_sha256": "5f31f3433ec4fcb21d07894b8259eb32abcc0930ac611965967b916cc074c87d",
+            "windows": 116,
+            "compute_kernels": 12567144,
+            "communication_kernels": 6467
+          },
+          {
+            "rank": 2,
+            "device": "MetaX C500",
+            "torch": "2.10.0+metax3.8.1.0",
+            "training_wall_s": 1591.5020131152123,
+            "probes": {
+              "focus_channels_last": 1849,
+              "matcher": 29565
+            },
+            "batch_sha256": {
+              "0": "4d47f8ada37503b8bdd45004f65f351e61d16abdd800ee9f6c7bb5bdf6d3de04",
+              "15": "58938dad76834efe6b39a6c53d88648dae7a0601f9cbd182ded746781eb7520b",
+              "127": "cf825834a302a7288976dbca01f3a11327042b3702ab5ed2619626b4dc6a7733",
+              "511": "52bc04e37011fd4d403c32b2823a40998f984d16b00797afa2bb89db2a207cc4",
+              "923": "bd4ef12fc57aae267aca79a17086c03f60863e749435d1a5a84a2703bc3b5225",
+              "1847": "4ecb342203cbb02dbfc58ddf86d69a1c8c4658fbaecb2bad5a6fb94d65335807"
+            },
+            "order_shape_sha256": "22c09dc1e32081e1e691d43920e069257e0a4cd0df345e57da8cb05c4a2a258a",
+            "resolutions_sha256": "5f31f3433ec4fcb21d07894b8259eb32abcc0930ac611965967b916cc074c87d",
+            "windows": 116,
+            "compute_kernels": 12565133,
+            "communication_kernels": 6467
+          },
+          {
+            "rank": 3,
+            "device": "MetaX C500",
+            "torch": "2.10.0+metax3.8.1.0",
+            "training_wall_s": 1591.553356623277,
+            "probes": {
+              "focus_channels_last": 1849,
+              "matcher": 29564
+            },
+            "batch_sha256": {
+              "0": "ae374b61709fb151b8f47c66fbb2ae0d0e5411c929d620134c4ea7360b68ed80",
+              "15": "54cf8a9058e913b22374e7cd4b5ac72ebebf80dc3ae120ec45aa7f960e9a62d5",
+              "127": "9052df5449fbb103c187d270e5df4d7330abf6ef54646b44b51d6a3fb82bedb0",
+              "511": "5234dff107d0111176f0ccac93f9a78acab776c90b4c52374dfa5c60262f4033",
+              "923": "38717721e72b9969056d4b4560a47b07a95ae8846af7889e1d7d7bf456931c4a",
+              "1847": "1c47ca14871fdfbdbcb0d64d258b5e6123e71a768b507e82670aec8f903edb1b"
+            },
+            "order_shape_sha256": "35b7462cbce924ee6df9d3ba6ff0e4f72c05dd54d88272f089af8d7ff946c3cb",
+            "resolutions_sha256": "5f31f3433ec4fcb21d07894b8259eb32abcc0930ac611965967b916cc074c87d",
+            "windows": 116,
+            "compute_kernels": 12565131,
+            "communication_kernels": 6467
+          }
+        ]
+      },
+      "detect": {
+        "orig": [
+          {
+            "rank": 0,
+            "device": "MetaX C500",
+            "torch": "2.10.0+metax3.8.1.0",
+            "initial_weights": "5306f03f334901e13ee0355b968f465d5d3de9e4b39e63a51a4aa1e4fc6830bf",
+            "training_wall_s": 1640.3122854772955,
+            "final_weights": "a1ab1f822bd6e546505603a5709767faa6146e98f3115d0514873b5eaf594218",
+            "probes": {},
+            "batch_sha256": {
+              "0": "75233bd133e20505027b46d7b936567eb70b142d529218aeea2a159a0cfd7bdb",
+              "15": "857aa38d09cdc9d78b8d8c78b70c0ab52560caaf4b1d3b9ed795e4ee3ccb4147",
+              "127": "8cad2fc2aef42f86663c44bc96d1f997fde3be18207b1a79bb201060749d4d3f",
+              "511": "9e9848ce25138753ed281860cdf09ada4cfe16a3928fe519a48bed4b9227cd08",
+              "923": "dac295771ff06affaeb4376359f6ef991e4472346f40f8623f69e86557f43aed"
+            },
+            "order_shape_sha256": "c8c4217c996524ecc6bfacae9ffbac528f2b05922fe7db41cb1d6983cb4461b3",
+            "resolutions_sha256": null,
+            "windows": 58,
+            "compute_kernels": 16524681,
+            "communication_kernels": 5928
+          },
+          {
+            "rank": 1,
+            "device": "MetaX C500",
+            "torch": "2.10.0+metax3.8.1.0",
+            "training_wall_s": 1640.1428384296596,
+            "probes": {},
+            "batch_sha256": {
+              "0": "7dec2b85720a649aa6f70803a40ee94e7d0a1b2f1feb53b11adcecb81b307445",
+              "15": "d056dda539d0eea63ed261e8bfd8bb5e547988af0a6e1c2c597d502d68d0e8f2",
+              "127": "714e75de457e95712f6085c766646fe8046de83eb5fdb0f7f1f04b593d42f875",
+              "511": "90b9a85b61501394a5b64f75ecd11b7eccd4eea630f386a7ad08bcfe8e1e09b9",
+              "923": "9e7a6b5012db1db62047d85782f00518376478e176a61a3b58fd318c2c08fbe2"
+            },
+            "order_shape_sha256": "c492eeb066700454b14c6f7e234b68eb4edc46ddb743f48cb1471967f0ca2668",
+            "resolutions_sha256": null,
+            "windows": 58,
+            "compute_kernels": 16526743,
+            "communication_kernels": 5928
+          },
+          {
+            "rank": 2,
+            "device": "MetaX C500",
+            "torch": "2.10.0+metax3.8.1.0",
+            "training_wall_s": 1641.8568003270775,
+            "probes": {},
+            "batch_sha256": {
+              "0": "15fc6fcfc915bac0d4aad473dda3db631f3480d85924db44f8c0b0a344e5ca56",
+              "15": "2667de1ab5a81ec905f17231e5ca263dd413367002deb97acb110a0ecec697be",
+              "127": "12a34d2fbddc6dfb2e3416572edfa9aa51edd59edd0d2cd8df7643fae274d3e7",
+              "511": "7ae030d7e958a958fbda297e388bc0e66d3b48cdc2907d68e6836e96de8afb50",
+              "923": "b089c4951dcedd40c96939ff6515e3248e6c73b3db07332ff13ec344f875fd55"
+            },
+            "order_shape_sha256": "349b55be2b77d78b9e1677b6c1866a356dfa180cb281f8a92358396c185cb421",
+            "resolutions_sha256": null,
+            "windows": 58,
+            "compute_kernels": 16525404,
+            "communication_kernels": 5928
+          },
+          {
+            "rank": 3,
+            "device": "MetaX C500",
+            "torch": "2.10.0+metax3.8.1.0",
+            "training_wall_s": 1640.1986533887684,
+            "probes": {},
+            "batch_sha256": {
+              "0": "b3ae01a27b583b8eca06301eedec6a10837207ca00604d2bcf19e83bada37ccc",
+              "15": "856e128ba873b110f4cb14b9cfc6f0b039aec17f4070ce663c8772d28083e39f",
+              "127": "7c0a380be5eb37a0dc7441b861e7b2059427ba977081a1d78aa4f65b680a8c96",
+              "511": "1e519ce546b772e47066dd44df0da54a6366fdaaeb382fcf2e51211e8b91bff8",
+              "923": "8751583278ba6c9aecb26c210efef800b33910c4afe706c4bd1a312439bb636a"
+            },
+            "order_shape_sha256": "8aa0f620fa5744031b54490f8f5b9e1e47e236d0e8bcd431d7bf6a8ed17bb3e0",
+            "resolutions_sha256": null,
+            "windows": 58,
+            "compute_kernels": 16524974,
+            "communication_kernels": 5928
+          }
+        ],
+        "mod": [
+          {
+            "rank": 0,
+            "device": "MetaX C500",
+            "torch": "2.10.0+metax3.8.1.0",
+            "initial_weights": "5306f03f334901e13ee0355b968f465d5d3de9e4b39e63a51a4aa1e4fc6830bf",
+            "training_wall_s": 1253.5250938031822,
+            "final_weights": "4a657d353ef0a6acc593915528e4d6d137010b4d32d5cf059e164af5418ab8c1",
+            "probes": {
+              "tal_k10": 925,
+              "tal_k5": 925,
+              "musgd_group": 916
+            },
+            "batch_sha256": {
+              "0": "75233bd133e20505027b46d7b936567eb70b142d529218aeea2a159a0cfd7bdb",
+              "15": "857aa38d09cdc9d78b8d8c78b70c0ab52560caaf4b1d3b9ed795e4ee3ccb4147",
+              "127": "8cad2fc2aef42f86663c44bc96d1f997fde3be18207b1a79bb201060749d4d3f",
+              "511": "9e9848ce25138753ed281860cdf09ada4cfe16a3928fe519a48bed4b9227cd08",
+              "923": "dac295771ff06affaeb4376359f6ef991e4472346f40f8623f69e86557f43aed"
+            },
+            "order_shape_sha256": "c8c4217c996524ecc6bfacae9ffbac528f2b05922fe7db41cb1d6983cb4461b3",
+            "resolutions_sha256": null,
+            "windows": 58,
+            "compute_kernels": 12489570,
+            "communication_kernels": 5928
+          },
+          {
+            "rank": 1,
+            "device": "MetaX C500",
+            "torch": "2.10.0+metax3.8.1.0",
+            "training_wall_s": 1254.1412779577076,
+            "probes": {
+              "tal_k10": 925,
+              "tal_k5": 925,
+              "musgd_group": 916
+            },
+            "batch_sha256": {
+              "0": "7dec2b85720a649aa6f70803a40ee94e7d0a1b2f1feb53b11adcecb81b307445",
+              "15": "d056dda539d0eea63ed261e8bfd8bb5e547988af0a6e1c2c597d502d68d0e8f2",
+              "127": "714e75de457e95712f6085c766646fe8046de83eb5fdb0f7f1f04b593d42f875",
+              "511": "90b9a85b61501394a5b64f75ecd11b7eccd4eea630f386a7ad08bcfe8e1e09b9",
+              "923": "9e7a6b5012db1db62047d85782f00518376478e176a61a3b58fd318c2c08fbe2"
+            },
+            "order_shape_sha256": "c492eeb066700454b14c6f7e234b68eb4edc46ddb743f48cb1471967f0ca2668",
+            "resolutions_sha256": null,
+            "windows": 58,
+            "compute_kernels": 12489922,
+            "communication_kernels": 5928
+          },
+          {
+            "rank": 2,
+            "device": "MetaX C500",
+            "torch": "2.10.0+metax3.8.1.0",
+            "training_wall_s": 1253.4825532566756,
+            "probes": {
+              "tal_k10": 925,
+              "tal_k5": 925,
+              "musgd_group": 916
+            },
+            "batch_sha256": {
+              "0": "15fc6fcfc915bac0d4aad473dda3db631f3480d85924db44f8c0b0a344e5ca56",
+              "15": "2667de1ab5a81ec905f17231e5ca263dd413367002deb97acb110a0ecec697be",
+              "127": "12a34d2fbddc6dfb2e3416572edfa9aa51edd59edd0d2cd8df7643fae274d3e7",
+              "511": "7ae030d7e958a958fbda297e388bc0e66d3b48cdc2907d68e6836e96de8afb50",
+              "923": "b089c4951dcedd40c96939ff6515e3248e6c73b3db07332ff13ec344f875fd55"
+            },
+            "order_shape_sha256": "349b55be2b77d78b9e1677b6c1866a356dfa180cb281f8a92358396c185cb421",
+            "resolutions_sha256": null,
+            "windows": 58,
+            "compute_kernels": 12490092,
+            "communication_kernels": 5928
+          },
+          {
+            "rank": 3,
+            "device": "MetaX C500",
+            "torch": "2.10.0+metax3.8.1.0",
+            "training_wall_s": 1253.2412935942411,
+            "probes": {
+              "tal_k10": 925,
+              "tal_k5": 925,
+              "musgd_group": 916
+            },
+            "batch_sha256": {
+              "0": "b3ae01a27b583b8eca06301eedec6a10837207ca00604d2bcf19e83bada37ccc",
+              "15": "856e128ba873b110f4cb14b9cfc6f0b039aec17f4070ce663c8772d28083e39f",
+              "127": "7c0a380be5eb37a0dc7441b861e7b2059427ba977081a1d78aa4f65b680a8c96",
+              "511": "1e519ce546b772e47066dd44df0da54a6366fdaaeb382fcf2e51211e8b91bff8",
+              "923": "8751583278ba6c9aecb26c210efef800b33910c4afe706c4bd1a312439bb636a"
+            },
+            "order_shape_sha256": "8aa0f620fa5744031b54490f8f5b9e1e47e236d0e8bcd431d7bf6a8ed17bb3e0",
+            "resolutions_sha256": null,
+            "windows": 58,
+            "compute_kernels": 12490013,
+            "communication_kernels": 5928
+          }
+        ]
+      },
+      "classify": {
+        "orig": [
+          {
+            "rank": 0,
+            "device": "MetaX C500",
+            "torch": "2.10.0+metax3.8.1.0",
+            "initial_weights": "a691b5c37dfeae1f763f6ba3aba2eed9837d8844d0ada5000df97a9d5e18e767",
+            "training_wall_s": 2153.56270695664,
+            "final_weights": "5ff153afac38a7899437635344b57d598b8d5fb6fd1e27595c1276fa338488c3",
+            "probes": {},
+            "batch_sha256": {
+              "0": "f9bf0695789602daae767b7f0eff2676cedd1a6dd47eb80162a9030d02ac8b4f",
+              "15": "29634b84b093f988e2d45add82d77624184e23a2b3414ce0c22848ca2cc66e1f",
+              "127": "dbf4034c224b47217bdcda1eb75d93f9184c50b606717750d2fe4eb8f8001073",
+              "511": "ee1d412fe2f2b884e7175308c53170a3dbebd77ceca8d8189d101273869510f0",
+              "923": "44a8aeb15ecaced2b99fa66d3a1c4f0e41a69849ab91c13cab530121edce98ce",
+              "1847": "300a415e4704df46d84d708507ed44f747b71036b40951ee5211cb917bc8a8e8",
+              "5003": "decaf17b4ab9fbdc85d39b76f3cebc0fff5ff0b2f50511253d6950870e135d3d"
+            },
+            "order_shape_sha256": "78a2faafd6d2fa1d3657e3415c892593e2a622f458dd7bb45b370c473048dabe",
+            "resolutions_sha256": null,
+            "windows": 313,
+            "compute_kernels": 23454405,
+            "communication_kernels": 25342
+          },
+          {
+            "rank": 1,
+            "device": "MetaX C500",
+            "torch": "2.10.0+metax3.8.1.0",
+            "training_wall_s": 2153.360269084573,
+            "probes": {},
+            "batch_sha256": {
+              "0": "5e2f241c18fe16d6088f0ecd4697c15e7c6ab7d8a7e6a5df81823c3c091196f0",
+              "15": "5b3b249f9a010758d153c5c4320c2a1caa95de72f7bbe4d86ccd84a802606b9d",
+              "127": "56863699bb9d167eccca18dea7b5d6c6e79b8e173623cf8a4ab347253e4c692b",
+              "511": "7c4040af44cc396ec5b997f1ea0f408eec6da601c26ca6594653eca1c1eae684",
+              "923": "12c9b259cad1252c5c9bf1940d6d670408054cb726c72c01bb98e021639fd1e8",
+              "1847": "5afe97720baf0b11892ad9d33b3586dfe92042a89c5d0858710ec71feda2ba09",
+              "5003": "3fda8288bc12ade5e6bb3644d8ca84ddf9ec88e618cb4b02c36ace0588758c5c"
+            },
+            "order_shape_sha256": "6f43dfc63ec65a80b7db9777c719ce76f305706ff5a15ef627e6b76b09e51c5b",
+            "resolutions_sha256": null,
+            "windows": 313,
+            "compute_kernels": 23454405,
+            "communication_kernels": 25342
+          },
+          {
+            "rank": 2,
+            "device": "MetaX C500",
+            "torch": "2.10.0+metax3.8.1.0",
+            "training_wall_s": 2153.3809403721243,
+            "probes": {},
+            "batch_sha256": {
+              "0": "6db7c1eff6a8fe1beb5cefd8d8bab7cc57a421463f6b4db971bf1cf8a69120d5",
+              "15": "a62e6e33f8f6918a84e0a7fa81e35938b5c5c83e91ed7807683e953405bfbcdc",
+              "127": "a9a79bb037a729744b083ab167cb905a265bc96d72d1d0c41d40f456a09e8827",
+              "511": "4829f1d77c117f06325d7db0318ea8e5a2ecc6250fb021a66a94bd602d2b1247",
+              "923": "d6496ecbf75a351466aae52e287b40801e834a43d532dc087401fc34d35e83c3",
+              "1847": "ec533ddc652a3d34ff7186fd147194bee5abf84e1cd5867b3d0106a06208c7c1",
+              "5003": "48137f0af8abaff1146d7815c2ff1cebdc0101e0090d45c8188fa04c9a8b51e7"
+            },
+            "order_shape_sha256": "306b52533737208f49704422d21f9a4bfb0573090eb827e5ec384d3b42c1501a",
+            "resolutions_sha256": null,
+            "windows": 313,
+            "compute_kernels": 23454405,
+            "communication_kernels": 25342
+          },
+          {
+            "rank": 3,
+            "device": "MetaX C500",
+            "torch": "2.10.0+metax3.8.1.0",
+            "training_wall_s": 2153.511577617377,
+            "probes": {},
+            "batch_sha256": {
+              "0": "0f703ad7735ecd320d506fdd110f1a9130338216a02462d9e1a1954445e22d39",
+              "15": "e6972acd7467808ac59a4acd2adc17aa19eddb7e35766339252a963361cf6237",
+              "127": "9675d227bc74c75413a9506bbb6e50ba976d8a577dcded04b7cb344f678ce8bb",
+              "511": "fedd49816345d06cdda781bd798a16db9f25d9b46e5dec35ddea34aba518b1e4",
+              "923": "ad2c117fcbf4aa9b80fe14d73eee2f9e79af4fb9a07c611dbcf93ccc8bc9f0f9",
+              "1847": "b224c729d9b7c09331a8ac04930a2572c5a8ff493817b87bb186c1932fa34adf",
+              "5003": "477a43a0b696b34a78127d60de5f7e869b922a85d4dd4235b17122a9c2d3817b"
+            },
+            "order_shape_sha256": "6445a98f99ca823731d2fd7e0d9b299291365ffd86efa5e3365194eb7b02f701",
+            "resolutions_sha256": null,
+            "windows": 313,
+            "compute_kernels": 23454405,
+            "communication_kernels": 25342
+          }
+        ],
+        "mod": [
+          {
+            "rank": 0,
+            "device": "MetaX C500",
+            "torch": "2.10.0+metax3.8.1.0",
+            "initial_weights": "a691b5c37dfeae1f763f6ba3aba2eed9837d8844d0ada5000df97a9d5e18e767",
+            "training_wall_s": 1915.6278944090009,
+            "final_weights": "a663005e8db7f33dccec157385c04c078fb2e970c344cd94729779e0e39fc572",
+            "probes": {
+              "musgd_group": 5003
+            },
+            "batch_sha256": {
+              "0": "f9bf0695789602daae767b7f0eff2676cedd1a6dd47eb80162a9030d02ac8b4f",
+              "15": "29634b84b093f988e2d45add82d77624184e23a2b3414ce0c22848ca2cc66e1f",
+              "127": "dbf4034c224b47217bdcda1eb75d93f9184c50b606717750d2fe4eb8f8001073",
+              "511": "ee1d412fe2f2b884e7175308c53170a3dbebd77ceca8d8189d101273869510f0",
+              "923": "44a8aeb15ecaced2b99fa66d3a1c4f0e41a69849ab91c13cab530121edce98ce",
+              "1847": "300a415e4704df46d84d708507ed44f747b71036b40951ee5211cb917bc8a8e8",
+              "5003": "decaf17b4ab9fbdc85d39b76f3cebc0fff5ff0b2f50511253d6950870e135d3d"
+            },
+            "order_shape_sha256": "78a2faafd6d2fa1d3657e3415c892593e2a622f458dd7bb45b370c473048dabe",
+            "resolutions_sha256": null,
+            "windows": 313,
+            "compute_kernels": 20297512,
+            "communication_kernels": 25342
+          },
+          {
+            "rank": 1,
+            "device": "MetaX C500",
+            "torch": "2.10.0+metax3.8.1.0",
+            "training_wall_s": 1915.582055652514,
+            "probes": {
+              "musgd_group": 5003
+            },
+            "batch_sha256": {
+              "0": "5e2f241c18fe16d6088f0ecd4697c15e7c6ab7d8a7e6a5df81823c3c091196f0",
+              "15": "5b3b249f9a010758d153c5c4320c2a1caa95de72f7bbe4d86ccd84a802606b9d",
+              "127": "56863699bb9d167eccca18dea7b5d6c6e79b8e173623cf8a4ab347253e4c692b",
+              "511": "7c4040af44cc396ec5b997f1ea0f408eec6da601c26ca6594653eca1c1eae684",
+              "923": "12c9b259cad1252c5c9bf1940d6d670408054cb726c72c01bb98e021639fd1e8",
+              "1847": "5afe97720baf0b11892ad9d33b3586dfe92042a89c5d0858710ec71feda2ba09",
+              "5003": "3fda8288bc12ade5e6bb3644d8ca84ddf9ec88e618cb4b02c36ace0588758c5c"
+            },
+            "order_shape_sha256": "6f43dfc63ec65a80b7db9777c719ce76f305706ff5a15ef627e6b76b09e51c5b",
+            "resolutions_sha256": null,
+            "windows": 313,
+            "compute_kernels": 20297512,
+            "communication_kernels": 25342
+          },
+          {
+            "rank": 2,
+            "device": "MetaX C500",
+            "torch": "2.10.0+metax3.8.1.0",
+            "training_wall_s": 1915.5900009945035,
+            "probes": {
+              "musgd_group": 5003
+            },
+            "batch_sha256": {
+              "0": "6db7c1eff6a8fe1beb5cefd8d8bab7cc57a421463f6b4db971bf1cf8a69120d5",
+              "15": "a62e6e33f8f6918a84e0a7fa81e35938b5c5c83e91ed7807683e953405bfbcdc",
+              "127": "a9a79bb037a729744b083ab167cb905a265bc96d72d1d0c41d40f456a09e8827",
+              "511": "4829f1d77c117f06325d7db0318ea8e5a2ecc6250fb021a66a94bd602d2b1247",
+              "923": "d6496ecbf75a351466aae52e287b40801e834a43d532dc087401fc34d35e83c3",
+              "1847": "ec533ddc652a3d34ff7186fd147194bee5abf84e1cd5867b3d0106a06208c7c1",
+              "5003": "48137f0af8abaff1146d7815c2ff1cebdc0101e0090d45c8188fa04c9a8b51e7"
+            },
+            "order_shape_sha256": "306b52533737208f49704422d21f9a4bfb0573090eb827e5ec384d3b42c1501a",
+            "resolutions_sha256": null,
+            "windows": 313,
+            "compute_kernels": 20297512,
+            "communication_kernels": 25342
+          },
+          {
+            "rank": 3,
+            "device": "MetaX C500",
+            "torch": "2.10.0+metax3.8.1.0",
+            "training_wall_s": 1915.7353925406933,
+            "probes": {
+              "musgd_group": 5003
+            },
+            "batch_sha256": {
+              "0": "0f703ad7735ecd320d506fdd110f1a9130338216a02462d9e1a1954445e22d39",
+              "15": "e6972acd7467808ac59a4acd2adc17aa19eddb7e35766339252a963361cf6237",
+              "127": "9675d227bc74c75413a9506bbb6e50ba976d8a577dcded04b7cb344f678ce8bb",
+              "511": "fedd49816345d06cdda781bd798a16db9f25d9b46e5dec35ddea34aba518b1e4",
+              "923": "ad2c117fcbf4aa9b80fe14d73eee2f9e79af4fb9a07c611dbcf93ccc8bc9f0f9",
+              "1847": "b224c729d9b7c09331a8ac04930a2572c5a8ff493817b87bb186c1932fa34adf",
+              "5003": "477a43a0b696b34a78127d60de5f7e869b922a85d4dd4235b17122a9c2d3817b"
+            },
+            "order_shape_sha256": "6445a98f99ca823731d2fd7e0d9b299291365ffd86efa5e3365194eb7b02f701",
+            "resolutions_sha256": null,
+            "windows": 313,
+            "compute_kernels": 20297512,
+            "communication_kernels": 25342
+          }
+        ]
+      }
+    }
+  }
+}
