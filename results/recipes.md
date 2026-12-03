@@ -74,7 +74,9 @@ MSRA 发布权重的精确降学习率步点、停止步数和 checkpoint 选取
 
 **单独测试 EMA 的 BN 同步。** 从原生 UP 第 285 轮完整 checkpoint 用原配置重放一轮（1,849 步、4 张 A100、L1 开启）。在同一训练步截取 rank 0 的 EMA 同步前后快照，462 个状态张量中只有 74 层 BN 的运行均值和方差发生变化，模型参数均相同。固定同一张卡及同一评估器，同步前 **35.9227 AP**，同步后 **35.9277 AP**（+0.0050 AP）。这次验证前的同步不能解释上述数 AP 的差距。本测试没有测量从训练开始反复同步的累计影响。[复现命令](../verification/README.md#yolox-s)
 
-修复后的正式长训从头运行，A800 与 C500 均为 4×16、全局 batch 64、FP16 AMP、300 轮。有效初始学习率为 `0.01 / 64 = 0.00015625`，Nesterov SGD 动量 0.9、权重衰减 0.0005，5 轮 warm-up、余弦衰减、EMA decay 0.9998。两端加载同一份 UP 配方，`runtime.platform` 分别设为 `nvidia` 和 `metax_cuda`。配置快照 SHA-256：`5cbc82abfb5544be518ba3a9773e89c2a28c59a696b22eae94c6fc1e64a63daa`。该配方及代码已合并到 [UP-MultiVendor main（e90ccc）](https://github.com/jingfengou/UP-MultiVendor/tree/e90cccdd45e62493b8584665f5b0e0245ee2dd6c)。
+以下为归档的四卡配方与对照实验。首页 YOLOX-S 主结果的实际日志另行核对：A800 8×8、C500 4×16，以及两端四卡十轮计时，均加载 `[14, 26]`，按含端点整数乘 32 得到 448–832；下表的 480–800 属于历史配方。[十轮运行配置与回执](epoch-efficiency.md)
+
+该历史四卡配方从头运行，A800 与 C500 均为 4×16、全局 batch 64、FP16 AMP、300 轮。有效初始学习率为 `0.01 / 64 = 0.00015625`，Nesterov SGD 动量 0.9、权重衰减 0.0005，5 轮 warm-up、余弦衰减、EMA decay 0.9998。两端加载同一份 UP 配方，`runtime.platform` 分别设为 `nvidia` 和 `metax_cuda`。配置快照 SHA-256：`5cbc82abfb5544be518ba3a9773e89c2a28c59a696b22eae94c6fc1e64a63daa`。该配方及代码已合并到 [UP-MultiVendor main（e90ccc）](https://github.com/jingfengou/UP-MultiVendor/tree/e90cccdd45e62493b8584665f5b0e0245ee2dd6c)。
 
 | 项目 | 上一轮原生 UP 的实际行为 | 修复配方与 Megvii 对齐点 |
 | --- | --- | --- |

@@ -1,63 +1,103 @@
 # 跨平台训练效率
 
-## 当前结果
+## 表 1　原始实验与 GPU 时间
 
-截至 **2026-12-02 18:32（北京时间）**，计划的 15 个测量单元均已通过四卡十轮回执核验。DETR R50 作者源码 A800 单元于 **18:32:48** 写入远端汇总回执，并通过本地独立重算。
+截至 2026 年 12 月 2 日 18:32:48（北京时间），五项任务、三组实现共 15 组计时均已完成。每格为前十轮的平均 GPU 计算卡秒。每轮把四张卡各自的计算时间相加，点击数字可以查看十轮 × 四卡的原始记录。
 
-下表每格为四卡每轮原始 GPU 计算卡秒，链接指向对应的 JSON 汇总回执。括号内为相对同任务改版 UP NVIDIA 基准的速度比。
+| 任务 / 公开配方 | 训练数据 / 输入 | 每卡 BS / 精度 | 步/卡/轮 | UP A800 | UP C500 | 作者源码 NVIDIA |
+| --- | --- | --- | --- | --- | --- | --- |
+| [FAIR ResNet50](https://github.com/jingfengou/UP-MultiVendor/blob/51b81251e7fb9551158c3a7c81cbc5df2e12d570/configs/benchmarks/reference_aligned/resnet50_fair_native.yaml) | ImageNet-1K，224 | 64 / FP32 | 5005 | [2,655.6](epoch-efficiency-fair-a800.json) | [2,360.3](epoch-efficiency-fair-c500.json) | A800 [3,063.9](epoch-efficiency-fair-author.json) |
+| [YOLOX-S](https://github.com/jingfengou/UP-MultiVendor/blob/51b81251e7fb9551158c3a7c81cbc5df2e12d570/configs/benchmarks/three_vendor/yolox_s_megvii_aligned.yaml) | COCO，UP 448–832，Megvii 480–800 | 16 / AMP | 1849 | [584.3](epoch-efficiency-yolox-a800.json) | [903.0](epoch-efficiency-yolox-c500.json) | A800 [571.7](epoch-efficiency-yolox-author.json) |
+| [YOLO26s 检测](https://github.com/jingfengou/UP-MultiVendor/blob/51b81251e7fb9551158c3a7c81cbc5df2e12d570/configs/benchmarks/reference_aligned/yolo26s_detect.yaml) | COCO，640，Objects365 微调 | 32 / AMP | 925 | [627.9](epoch-efficiency-detect-a800.json) | [790.1](epoch-efficiency-detect-c500.json) | A100 [657.8](epoch-efficiency-detect-author.json) |
+| [YOLO26s 分类](https://github.com/jingfengou/UP-MultiVendor/blob/51b81251e7fb9551158c3a7c81cbc5df2e12d570/configs/benchmarks/reference_aligned/yolo26s_classify.yaml) | ImageNet-1K，224 | 64 / AMP | 5005 | [547.9](epoch-efficiency-classify-a800.json) | [646.9](epoch-efficiency-classify-c500.json) | A100 [564.6](epoch-efficiency-classify-author.json) |
+| [DETR R50](https://github.com/jingfengou/UP-MultiVendor/blob/51b81251e7fb9551158c3a7c81cbc5df2e12d570/configs/benchmarks/reference_aligned/detr_r50.yaml) | COCO，预训练 R50 | 8 / FP32 | 3696 | [5,602.3](epoch-efficiency-detr-a800.json) | [4,768.1](epoch-efficiency-detr-c500.json) | A800 [3,307.2](epoch-efficiency-detr-author.json) |
 
-| 模型 | 全局 batch / 精度 | 改版 UP · NVIDIA | 改版 UP · 沐曦 C500 | 作者源码复跑 · NVIDIA |
-| --- | --- | --- | --- | --- |
-| ResNet50（FAIR） | 256 / FP32 | A800 [2,655.6 卡秒/轮](epoch-efficiency-fair-a800.json)（1.000×） | C500 [2,360.3 卡秒/轮](epoch-efficiency-fair-c500.json)（1.125×） | A800 [3,063.9 卡秒/轮](epoch-efficiency-fair-author.json)（0.867×） |
-| YOLOX-S | 64 / AMP | A800 [584.3 卡秒/轮](epoch-efficiency-yolox-a800.json)（1.000×） | C500 [903.0 卡秒/轮](epoch-efficiency-yolox-c500.json)（0.647×） | A800 [571.7 卡秒/轮](epoch-efficiency-yolox-author.json)（1.022×） |
-| YOLO26s 检测 | 128 / AMP | A800 [627.9 卡秒/轮](epoch-efficiency-detect-a800.json)（1.000×） | C500 [790.1 卡秒/轮](epoch-efficiency-detect-c500.json)（0.795×） | A100 [657.8 卡秒/轮](epoch-efficiency-detect-author.json)（0.955×） |
-| YOLO26s 分类 | 256 / AMP | A800 [547.9 卡秒/轮](epoch-efficiency-classify-a800.json)（1.000×） | C500 [646.9 卡秒/轮](epoch-efficiency-classify-c500.json)（0.847×） | A100 [564.6 卡秒/轮](epoch-efficiency-classify-author.json)（0.970×） |
-| DETR R50 | 32 / FP32 | A800 [5,602.3 卡秒/轮](epoch-efficiency-detr-a800.json)（1.000×） | C500 [4,768.1 卡秒/轮](epoch-efficiency-detr-c500.json)（1.175×） | A800 [3,307.2 卡秒/轮](epoch-efficiency-detr-author.json)（1.694×） |
+计时覆盖训练前向、损失、反向、优化器及窗口内其他训练计算内核。每卡先按名称过滤通信内核，再合并剩余内核的重叠区间，最后跨卡求和。CPU 读文件、解码、预处理和等待、集合通信、独立内存复制、验证和保存均排除。四卡同时各计算 1 秒，合计为 4 卡秒。端到端训练时长需另看墙钟时间。
 
-### 按 FP32 矩阵乘吞吐折算
+改版 UP 的五项任务使用同一组平台环境。A800 使用 Python 3.12.3、PyTorch 2.10.0+cu126、TorchVision 0.25.0+cu126。C500 使用 Python 3.12.11、PyTorch 2.10.0+metax3.8.1.0、TorchVision 0.25.0+metax3.8.1.0，平台 SDK 为 MACA 3.8.1.3。YOLOX-S 的两组 UP 使用 `[14,26] × 32` 多尺度。Megvii 源码使用 640 基准和 ±5 个 32 像素步长，作者列的计算工作量随之有差异。作者 FAIR 用 Torch7、cuDNN 9、Nsight Systems，关闭 TF32。作者 YOLOX 使用 Megvii `419778480`，YOLO26 检测使用 Ultralytics `557e95b99`，分类使用 `v8.4.0`，DETR 使用 Meta 训练入口。作者各组的完整依赖锁定清单尚未取得。
 
-表中的速度比直接使用每轮实测 GPU 计算卡秒。FAIR ResNet50 的 C500 速度比为 `2,655.6 ÷ 2,360.3 ≈ 1.125×`，A800 与自己的实测时间相除得 `1.000×`。读文件、CPU 解码和预处理、等数据、多卡通信、单独的内存复制、验证和存盘均不计入。
+## 表 2　各卡算力与速度比
 
-若要比较同一份 FP32 训练对各卡自身算力的利用程度，先测矩阵乘，再用实测训练时间折算。三款卡都用 8192 × 8192 的稠密 FP32 矩阵，关闭 TF32，预热 10 次，取随后 21 次的中位用时。`折算系数 = 该卡实测矩阵乘吞吐 ÷ A100 实测矩阵乘吞吐`。[A100 校准](fp32-sgemm-a100.json) · [A800 校准](fp32-sgemm-a800.json) · [C500 校准](fp32-sgemm-c500.json)
+实跑 C500 的板卡料号为 `702-M01301`，64 GB HBM2e、350 W。沐曦产品页确认 PCIe、容量和功耗。所查原厂资料未提供可对应到该料号的分精度峰值。下表 NVIDIA 取原厂，C500 取正睿整机规格另标来源。清华采购型号为 `MXP-C50001`，公告中的 ≥ 表示要求下限，未建立与实跑料号的一一映射。
 
-| 设备 | FP32 矩阵乘吞吐（TFLOP/s） | 折算系数 | FAIR 改版 UP 实测卡秒/轮 | A100 等效卡秒/轮（实测卡秒 × 系数） |
-| --- | ---: | ---: | ---: | ---: |
-| A100 | 19.12 | 1.000000 | 本项只作校准 | — |
-| A800 | 19.17 | 1.002495 | 2,655.6 | **2,662.2** |
-| 沐曦 C500 | 29.66 | 1.551181 | 2,360.3 | **3,661.3** |
+| 单卡吞吐（TFLOP/s） | A100 SXM4 40GB | A800 SXM4 80GB | C500 | C500 / A800 | C500 数值来源与限制 |
+| --- | --- | --- | --- | --- | --- |
+| FP32 通用算术 / 矢量 | 19.5 | 19.5 | 15 | 0.769× | 正睿；清华采购下限 ≥15 |
+| 严格 FP32 稠密矩阵乘 | 19.5¹ | 19.5¹ | 30 | 1.538× | 正睿矩阵项；清华采购下限 ≥30 |
+| TF32 矩阵（NVIDIA 稠密） | 156 | 156 | 120 | 0.769×² | 正睿 TF32 |
+| FP16 通用算术（非 Tensor） | 78 | 未单列 | 未单列 | — | A100 白皮书单列此项 |
+| FP16 矩阵（NVIDIA 稠密） | 312 | 312 | 240 | 0.769×² | 正睿 FP16 |
+| BF16 矩阵（NVIDIA 稠密） | 312 | 312 | 240 | 0.769×² | 正睿 BF16；清华下限 ≥240 |
+| BF16 通用算术（非 Tensor） | 39 | 未单列 | 未单列 | — | A100 白皮书单列此项 |
+| TF32 / FP16 / BF16 结构化稀疏 | 312 / 624 / 624 | 312 / 624 / 624 | 未核实 | — | 现有训练没有 2:4 稀疏证据 |
+| FP32 矩阵 / 矢量（36/18 假设） | 19.5¹ / 19.5 | 19.5¹ / 19.5 | 36 / 18 | 1.846× / 0.923× | [54 的公开出处](https://www.mirrorfrog.com/docs/cards/others/metax-c500/)为第三方汇编，待核对原厂板型 |
+| FP32 矩阵 + 矢量合计 | 无对应项 | 无对应项 | 54（36+18 假设） | — | 跨单元算术和，没有单次 GEMM 分母 |
+| 实测严格 FP32 稠密 SGEMM | 19.1221 | 19.1698 | 29.6618 | 1.547× | 同一脚本和矩阵形状，关闭 TF32 |
 
-按原始精度计算后再舍入。C500 跑完这一轮用的计算时间更短，而每个 C500 计算秒对应约 1.551 个 A100 等效秒。若两端每轮完成相同的有效 FLOPs，这个运算量在利用率之比中相消，得到 `C500 相对自身矩阵乘基准的利用率 ÷ A800 相对自身矩阵乘基准的利用率 = 2,662.2 ÷ 3,661.3 ≈ 72.7%`。预测 A100 的实际训练用时仍需 A100 上的任务测量。[A800 训练回执](epoch-efficiency-fair-a800.json) · [C500 训练回执](epoch-efficiency-fair-c500.json)
+¹ A100 的 19.5 是常规 CUDA Core 的 FP32 峰值。严格 FP32 的稠密矩阵乘可以用这条执行路径，表中在两个比较维度引用同一数值。TF32 Tensor Core 对乘数使用较短尾数，不能用 156 代表严格 FP32。
 
-## 计时定义
+² 正睿列出 TF32、FP16、BF16 各档，未写明稀疏性和累加精度。0.769× 和由此得出的训练比值，以这些数值适用于同一稠密运算为条件。FP16 和 BF16 在规格表分列，训练时的精度比例由实际算子决定。
 
-原始卡秒是四张 GPU 上非通信训练计算内核的设备时间区间并集之和。每卡先合并重叠区间，再跨卡求和。计时覆盖前向、损失、反向、优化器更新及其他设备侧训练计算内核。
+[NVIDIA A100 架构白皮书，表 1、表 3](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf) · [NVIDIA A800 原厂规格，第 1 页](https://www.deepbaytech.com/images/nvidia-a800-datasheet-nvidia-a4-2521686-zhCN.pdf) · [沐曦 C500 产品页](https://www.metax-tech.com/prod.html?cid=107&id=21) · [正睿 C500 整机](https://www.zrway.com/shop/item/1004895.html)及[该机的规格正文](https://www.zrway.com/api/product/getFeatureModule/?sku=1004895) · [清华采购要求](https://sbgysfw.sysc.tsinghua.edu.cn/#/publish/1A215B1D1CB22CB760B2DF6E084A1580)与[成交型号](https://sbgysfw.sysc.tsinghua.edu.cn/#/publish/1A22A071E9522CB77370123FF7923851)。
 
-计时排除 NCCL、MCCL、MSCCL、RCCL 等通信内核和集合通信，CPU 数据等待、评估、checkpoint 保存、跟踪导出，以及未计为计算内核的内存复制。它表示训练计算内核耗时，不等同于端到端训练时间、样本吞吐或 GPU 利用率。十轮数据只代表该十轮窗口，不外推为完整训练时长。
+上述原厂峰值中两款 NVIDIA 的共同项目均为 1.000×，因此这些项目的 C500/A100 和 C500/A800 相同。实测 SGEMM 则分别为 **1.551×** 和 **1.547×**。
 
-比较保持任务精度、全局 batch 和十轮窗口一致。单卡 batch、模型配置和数据集要求见仓库中的[官方配方与实跑配置](recipes.md)。
+严格 FP32 实测使用相同的 8192 × 8192 稠密矩阵，预热 10 次后取 21 次用时的中位数，以一次乘加计两次运算。三份回执含逐次计时与误差校验。[脚本](../verification/calibrate_dense_fp32.py) · [A100](fp32-sgemm-a100.json) · [A800](fp32-sgemm-a800.json) · [C500](fp32-sgemm-c500.json)
 
-### 如何衡量每款卡自身的算力利用率
+## 表 3　按算力口径归一的训练效率比
 
-在单一算术精度下，四卡的算力利用率可按 `四卡在窗口内完成的有效 FLOPs ÷（每卡该精度峰值 FLOP/s × 四卡在同一窗口的总卡秒）` 计算。使用完整训练步的墙钟时间，可以看出通信和等待对整体利用率的影响。使用上表的计算内核时间，则只衡量 GPU 执行这些内核时的效率。
+以同一任务的改版 UP A800 为 100%。原始计算速度比 `S = A800 卡秒 / C500 卡秒`。设两卡在同一口径下的单卡吞吐为 `P_A`、`P_C`，则相对效率 `R = S ÷ (P_C / P_A)`。只有每轮有效工作量可比时，R 才能解释成两卡相对各自算力基准的利用程度。A800 自比恒等于 100%；测绝对利用率还需要实际 FLOPs，AMP 还需各精度的工作量。
 
-AMP 任务同时使用多种算术精度，需要记录各精度的运算量和对应峰值。若分母选用各卡实测的矩阵乘吞吐，结果应标作“相对实测矩阵乘性能”。现有十轮回执缺少按实际精度拆分的有效 FLOPs，因此每款卡自身的绝对利用率尚无实测百分比。
+| 任务 | 原始计算速度比 | FP32 矩阵 30（正睿） | FP32 实测 SGEMM | FP32 矩阵 36（假设） | FP32 矢量 15 / 18（参考 / 假设） | AMP 按 FP16 240² |
+| --- | --- | --- | --- | --- | --- | --- |
+| FAIR ResNet50 | 1.125× | 73.1% | 72.7% | 60.9% | 146.3% / 121.9% | — |
+| YOLOX-S | 0.647× | — | — | — | — | 84.1% |
+| YOLO26s 检测 | 0.795× | — | — | — | — | 103.3% |
+| YOLO26s 分类 | 0.847× | — | — | — | — | 110.1% |
+| DETR R50 | 1.175× | 76.4% | 75.9% | 63.6% | 152.7% / 127.3% | — |
 
-## 回执复核
+FP32 训练优先看矩阵列；矢量列只回答相对矢量峰值的比值。AMP 三项按 FP16 矩阵规格作参考，不能由此推出整轮混合精度的绝对利用率。超过 100% 表示相对 A800 的比值超过 1。三项任务没有对应的实测 FP16 校准。表中 ² 沿用表 2 的稠密假设。破折号表示未按该精度归一。原始 JSON 的 `fp32_factor` 和 `mean_a100_equivalent_card_s` 一律使用实测 FP32 标尺，AMP 行的 FP16 结果由原始卡秒另算。
 
-每个已完成单元需包含四卡各十轮回执和连续计时分段。汇总器检查卡与 rank 对应关系、步数覆盖、每轮边界、计算与通信内核计数，以及原始卡秒合计。任一卡或轮次不完整时，不生成有效的十轮均值。
+以 FAIR 为例，原始计算速度是 `2,655.6 / 2,360.3 = 1.125×`。按正睿矩阵规格归一后是 `1.125 / (30 / 19.5) = 73.1%`，按两卡实测矩阵乘是 **72.7%**，若 C500 矩阵峰值为 36 则是 **60.9%**。用 A100 作为统一标尺时，`A100 等效卡秒 = 实测卡秒 × 本卡吞吐 / A100 同口径吞吐`。按实测 SGEMM，FAIR 的 A800 和 C500 各折合 **2,662.2** 和 **3,661.3** A100 卡秒，两数相除同样得到 72.7%。
 
-克隆仓库后可用标准库核对首页的两张汇总表与 JSON 回执：
+### 运行代码与输入
+
+表 1 的链接是公开 UP 配方。十轮运行使用当时归档的源码和有效配置，在单独目录插入计时器，保留原学习率和增强调度。逐任务优化器、学习率和训练轮数见[配方表](recipes.md)。以下为 Linux 平台环境中的训练入口。`VERIFY` 是本仓库绝对路径；`COCO_ROOT`、`UP_IMAGENET_ROOT` 等指向本机数据。`PLATFORM` 为 `a800` 或 `c500`，`BACKEND` 分别为 `nvidia` 或 `metax_cuda`。归档训练快照、初始化权重和获准访问的 ImageNet 需要自行准备。
+
+- **FAIR（UP）**。预备目录包含归档 `source-v2.tar.gz`、`launch-native.sh` 及分阶段的 ImageNet 视图。以下运行已插桩的 UP 源码，传入四卡和实际逐卡 batch。[插桩代码](../verification/prepare_fair_epoch_timing.py)
 
 ```bash
-git clone https://github.com/jingfengou/up-model-verify.git
-cd up-model-verify
-python generate_summary.py --check
+python "$VERIFY/verification/prepare_fair_epoch_timing.py" "$ARCHIVE" "$DATA_STAGE" "$FRESH_RUN"
+export UP_IMAGENET_ROOT="$FRESH_RUN/imagenet" UP_FAIR_OUTPUT_ROOT="$FRESH_RUN/output"
+cd "$FRESH_RUN/source-v2"
+python -m up train --ng 4 --display 20 --config configs/benchmarks/reference_aligned/resnet50_fair_native.yaml --opts runtime.platform "$BACKEND" runtime.expected_world_size 4 dataset.train.batch_sampler.kwargs.batch_size 64 dataset.test.batch_sampler.kwargs.batch_size 64
 ```
 
-新增或修正结果回执后，先预览生成结果，再更新并复核 README：
+- **YOLOX-S（UP）**。从归档导出本次修复版 YAML 与平台扩展，生成的 `source/` 是运行时的 Python 源码。有效 YAML 的 SHA-256 为 `221b652511d4db31a703f488356bf59b6acfd40721dd1a5eef03771cf329b2ad`。[准备脚本](../verification/prepare_yolox_epoch_timing.py)
 
 ```bash
-python generate_summary.py
-python generate_summary.py --update
-python generate_summary.py --check
+python "$VERIFY/verification/prepare_yolox_epoch_timing.py" "$ARCHIVE" "$FRESH_RUN" "$PLATFORM"
+cd "$FRESH_RUN"
+export PYTHONPATH="$PWD/source${PYTHONPATH:+:$PYTHONPATH}" UP_COCO_ROOT="$COCO_ROOT"
+ln -s "$COCO_ROOT" coco
+python -m up train --ng 4 --launch pytorch --port 29637 --display 20 --config "$PWD/source/configs/benchmarks/three_vendor/yolox_s_megvii_aligned.yaml" --opts runtime.platform "$BACKEND"
 ```
+
+- **YOLO26s 检测、分类及 DETR（UP）**。`TASK` 依次取 `detect`、`classify`、`detr`。准备脚本核验归档配方 SHA-256、训练步数与轮数，写入 `archived-train.yaml`。启动脚本需要与任务目录放在同一父目录；在已配好的 C500 容器里运行时设 `UP_INSIDE_C500=1`。路径须在实际执行训练的环境中可见。按任务设置归档 YAML 与启动脚本引用的数据、权重和源码变量。检测保留 Objects365 初始化，NVIDIA 去除旧的 `resume_model`。[准备脚本](../verification/stage_reference_epochs.py) · [实际训练入口及参数](../verification/train_reference_task.sh)
+
+```bash
+export UP_PYTHON="$(command -v python)"
+mkdir -p "$LANE"
+cp "$VERIFY/verification/train_reference_task.sh" "$LANE/"
+python "$VERIFY/verification/stage_reference_epochs.py" "$TASK" "$ARCHIVED_SOURCE" "$TRAIN_CONFIG" "$LANE/$TASK" "$ARCHIVED_RECIPE_SHA256"
+bash "$LANE/train_reference_task.sh" "$PLATFORM" "$TASK"
+```
+
+- **作者源码**。FAIR 在带归档 `input.json` 的运行目录执行 `python "$VERIFY/verification/run_torch7_epochs.py"`，使用四卡 Torch7 命令和 Nsight 的逐轮 NVTX 标记。YOLOX 和 DETR 的 `TASK` 分别改用 `yolox-author`、`detr-author`，按上一段插桩并运行，均在 A800。YOLO26 检测和分类使用 A100，在含该任务原始 `recipe.json` 的独立目录运行下列命令，分别设置固定版本源码 `YOLO26_DETECT_SOURCE` 或 `YOLO26_CLASSIFY_SOURCE`。检测还需 `COCO_YOLO_YAML` 与 `OBJECTS365_WEIGHTS`，分类需 `IMAGENET_ROOT`。两者都按原运行目录准备 `yolo11n.pt`（Ultralytics 的 AMP 检查权重）与 `recipe.json` 引用的模型文件，并导出训练所用的环境变量。分类还需 `CUBLAS_WORKSPACE_CONFIG=:4096:8`。数据和模型初始化遵循原配方。[FAIR](../verification/run_torch7_epochs.py) · [Megvii 与 Meta](../verification/stage_reference_epochs.py) · [Ultralytics 回调及精度设置](../verification/train_yolo_author.py)
+
+```bash
+# TASK=detect-author 或 classify-author；YOLO26_SOURCE 是该任务的固定源码目录
+PYTHONPATH="$YOLO26_SOURCE${PYTHONPATH:+:$PYTHONPATH}" python -m torch.distributed.run --standalone --nproc_per_node=4 "$VERIFY/verification/train_yolo_author.py" "$TASK"
+```
+
+训练数据与计时窗口见[回执汇总器](../verification/summarize_fair_epochs.py)和[计算内核计时器](../verification/epoch_kernel_timer.py)。仓库保留十轮每卡时间；原始逐内核跟踪与内部运行快照未随公开仓库分发。克隆项目后运行 `python generate_summary.py --check` 可校验首页汇总。
