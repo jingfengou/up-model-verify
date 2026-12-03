@@ -69,6 +69,28 @@ A100 与 A800 的上述同口径峰值相同，换算到任一款的规格比相
 
 [逐窗口算子、阶段与首段内核数据](amp-operator-timing.json)
 
+### 函数级归因与同输入对照
+
+YOLOX-S 的两处热点都能在同一张 C500 上通过改写显著提速。YOLO26s 检测的标签分配也有逐元素一致的改法。两个 YOLO26s 优化器的批量改写均有数值误差，最终训练精度尚待验证。下表均为 GPU 计算内核时间，单位为毫秒。每行比较同一段工作，行间计时范围各异。
+
+| 任务与归档函数 | 对照的工作范围 | A800 原实现 → 改写 | C500 原实现 → 改写 | 验证结果 |
+| --- | --- | ---: | ---: | --- |
+| YOLOX-S · `YoloxFocus.forward`，`cspdarknet.py:83` | 16 张 832×832 FP32 输入，channels-last。四个隔点切片 `cat` 改为一次重排，到卷积前为止 | 0.67 → 0.21 | 17.00 → 0.69 | 数值和输出步幅逐项相同。同一 C500、同形状用 NCHW 跑原实现为 0.73 ms，改写为 0.87 ms，收益集中在 channels-last 路径。 |
+| YOLOX-S · `OTAMatcher.dynamic_k_matching`，`roi_supervisor.py:265–271` | 固定同一训练批的 16 张图、237 个 GT。逐 GT `.item()` 和 `topk` 改为逐图批量选取，截止处并列的行走原路径 | 12.31 → 4.63 | 25.00 → 9.20 | 匹配数、类别、IoU、索引和更新后的掩码逐项相同。含 CPU 同步的墙钟中位数分别为 29.77 → 13.81 和 44.09 → 16.56 ms。 |
+| YOLO26s 检测 · `TaskAlignedAssigner.select_topk_candidates`，`tal.py:236–244` | FP32 `[32,53,8400]`，K=10，保持训练的确定性设置。K 次 `scatter_add_` 合成一次，计完整函数 | 2.40 → 0.93 | 5.31 → 2.10 | 输出逐元素相同。另测两种 GT 数和 K=5/10，四个组合均通过。 |
+| YOLO26s 检测 · `MuSGD.step → muon_update → zeropower_via_newtonschulz5`，`muon.py:50–52` | 一次更新中的 126 个真实矩阵。保留逐矩阵归一化，将同形状的五轮 BF16 迭代批量执行 | 21.78 → 9.17 | 24.67 → 10.75 | 两卡相对 L2 误差为 1.01% / 0.64%。 |
+| YOLO26s 分类 · 同一函数链，另一归档版本 `muon.py:51–53` | 一次更新中的 40 个真实矩阵，同样的批量对照 | 7.84 → 5.41 | 8.81 → 6.50 | 两卡相对 L2 误差为 0.78% / 0.47%。 |
+
+**检测还有哪些函数耗时。** 四卡训练回放在 rank 0 的第 14–15 步，归到 `TaskAlignedAssigner` 各调用行的 GPU 时间合计为 15.14 → 33.60 ms/步。`select_topk_candidates` 第 240 行的逐候选散写多用 3.44 ms。`select_candidates_in_gts` 第 316–317 行先算框边距再取最小值，其中减法多用 1.42 ms，`amin` 多用 1.60 ms。UP 包装层 `YOLO26ForUP.forward` 第 75 行将图像转为 FP32，其中 `copy_` 多用 1.93 ms。`Detect.forward_head` 第 140 行拼接多尺度分类分数，多用 1.32 ms。与分类共用的正交化函数在检测前述窗口为 17.91 → 25.06 ms/步。
+
+**分类的函数分布。** 在第 14–15 步，`BatchNorm2d.forward` 调用 `batch_norm` 为 2.88 → 3.88 ms/步。`zeropower_via_newtonschulz5` 为 7.87 → 8.90 ms/步，其中第 38–39 行转 BF16 和原位除法分别多用 0.28、0.25 ms。`MuSGD.step` 第 221 行把 Muon 更新写回参数，多用 0.30 ms。单独复测每步 39 次 BatchNorm 前向，固定相同输入和 channels-last 步幅后，A800 为 1.52、C500 为 3.83 ms，固定 NCHW 则为 2.96、5.05 ms，布局转换在计时之外。可确认 BatchNorm 后端在该工作负载上有持续差距。
+
+**如何区分实现和硬件。** Focus 以相同输入和步幅对照，改写使两卡差距从 16.33 缩至 0.48 ms，定位到 C500 的 channels-last 切片拼接路径。批量匹配后同一批次仍差 4.57 ms，检测散写合并后仍差 1.17 ms。这些差值同时包含框架、厂商内核、驱动与芯片。MuSGD 的小矩阵批量执行两卡均受益，数值误差和最终训练指标需要单独验证。
+
+**采样方法。** 两平台用各自归档训练环境，四卡运行，在 rank 0 第 14–15 步将内核关联到 Python 调用行。函数对照独占单卡，分别预热 5 次，交替测 15 次同步墙钟与 3 次 GPU 内核区间并取中位数。匹配与正交化回放使用 A800 步 12 的真实张量并跨卡比对输入哈希。Focus 和检测散写使用训练中观测到的尺寸、步幅和固定生成的输入。诊断改写的整轮速度与收敛指标尚未测量。检测归档绑定 Ultralytics `557e95b99`，分类绑定 `8.4.0`。公开 UP 主分支 `796f08f` 中，对应的 YOLOX 拼接在 `cspdarknet.py:116`，逐 GT TopK 在 `roi_supervisor.py:334`。
+
+[逐行计时、源码哈希、输入规格与 A/B 分次结果](amp-function-timing.json)
+
 ### 运行代码与输入
 
 按[首页](../README.md#安装与运行)安装环境，在[任务 YAML](../configs/) 中指定数据路径和 `experiment: efficiency`，运行 `python run.py configs/resnet50-fair-efficiency.yaml`。结果目录的 `gpu-timing/` 保存逐卡记录，`efficiency.json` 给出每轮卡秒和均值。
