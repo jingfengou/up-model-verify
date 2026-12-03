@@ -1,4 +1,4 @@
-"""Render the accuracy table from the platform receipts."""
+"""Render the accuracy and GPU-efficiency tables from the platform receipts."""
 
 import argparse
 from decimal import Decimal
@@ -55,29 +55,65 @@ def make_table():
     return "\n".join(lines)
 
 
+def efficiency_table():
+    lines = [
+        "| 模型 | 全局 BS / 训练精度 | 改版 UP · NVIDIA | 改版 UP · 沐曦 C500 | 作者源码复跑 · NVIDIA |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for task, model, recipe, batch, nvidia in (
+        ("fair", "ResNet50（FAIR）", "256 / FP32", 64, "a800"),
+        ("yolox", "YOLOX-S", "64 / AMP", 16, "a800"),
+        ("detect", "YOLO26s 检测", "128 / AMP", 32, "a800"),
+        ("classify", "YOLO26s 分类", "256 / AMP", 64, "a800"),
+        ("detr", "DETR R50", "32 / FP32", 8, "a800"),
+    ):
+        pair = ROOT / "results" / f"epoch-efficiency-{task}.json"
+        data = read_json(pair) if pair.exists() else {}
+        cells = []
+        author = "a100" if task in ("detect", "classify") else nvidia
+        for key, platform in ((nvidia, nvidia), ("c500", "c500"), ("author", author)):
+            receipt = ROOT / "results" / f"epoch-efficiency-{task}-{key}.json"
+            if receipt.exists():
+                data[key] = read_json(receipt)
+            if key not in data:
+                cells.append(f"{platform.upper()}，4×{batch}，待十轮回执")
+                continue
+            r = data[key]
+            raw = r["mean_card_s"]
+            rate = (f"（{data[nvidia]['mean_card_s'] / raw:.3f}×）"
+                    if nvidia in data else "（待 NVIDIA 基准）")
+            cells.append(f"{platform.upper()} [{raw:,.1f}](results/{receipt.name if receipt.exists() else pair.name}){rate}")
+        lines.append("| " + " | ".join([model, recipe, *cells]) + " |")
+    return "\n".join(lines)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="Fail if README.md is out of date")
     mode.add_argument("--update", action="store_true", help="Update the generated README table")
     args = parser.parse_args()
-    table = make_table()
+    tables = [(START, END, make_table()), ("<!-- efficiency:start -->", "<!-- efficiency:end -->", efficiency_table())]
     if not (args.check or args.update):
         if hasattr(sys.stdout, "reconfigure"):
             sys.stdout.reconfigure(encoding="utf-8")
-        print(table)
+        print("\n\n".join(table for _, _, table in tables))
         return
     path = ROOT / "README.md"
     before = path.read_text(encoding="utf-8")
-    intro, marker, region = before.partition(START)
-    old, ending, rest = region.partition(END)
-    if not marker or not ending:
-        parser.error("Missing README accuracy markers")
-    new = f"\n\n{table}\n\n"
-    if args.check and old != new:
-        parser.exit(1, "README table is stale. Run python generate_summary.py --update.\n")
-    if args.update and old != new:
-        path.write_text(intro + marker + new + ending + rest, encoding="utf-8", newline="\n")
+    after = before
+    for start, end, table in tables:
+        if after.count(start) != 1 or after.count(end) != 1:
+            parser.error(f"Missing or duplicated README markers: {start}")
+        intro, _, region = after.partition(start)
+        _, ending, rest = region.partition(end)
+        if not ending:
+            parser.error(f"Misordered README markers: {start}")
+        after = f"{intro}{start}\n\n{table}\n\n{end}{rest}"
+    if args.check and before != after:
+        parser.exit(1, "README tables are stale. Run python generate_summary.py --update.\n")
+    if args.update and before != after:
+        path.write_text(after, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

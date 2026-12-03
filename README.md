@@ -22,6 +22,26 @@
 
 YOLOX-S 的 NVIDIA 主结果取修复配方在 A800（8×8）从头训练的最佳权重，达到 **39.345 AP**；C500 修复配方使用 4×16 从头训练，最佳权重为第 292 轮的 **39.406 AP**。两组均达到官方精度 5% 误差要求。上一版 A100 的 37.615 AP 和旧 C500 的 37.717 AP 仍保留于平台历史记录。YOLOX-S 作者源码对最佳权重独立验证后，用 pycocotools 对同一份 COCO 预测重算得到 **40.630 AP**。YOLO26s 检测作者源码的 **47.308 AP** 来自同一份完整预测的双评估器复核。ResNet50 的历史 MSRA 配方和复验见[历史结果](results/recipes.md#resnet50-msra-历史复验)。
 
+## 训练效率
+
+每格列出四张 GPU 每轮合计的计算卡秒，取十轮平均。括号内是相对同任务改版 UP A800 的速度比。三组实现使用相同的训练精度和全局 batch。
+
+<!-- efficiency:start -->
+
+| 模型 | 全局 BS / 训练精度 | 改版 UP · NVIDIA | 改版 UP · 沐曦 C500 | 作者源码复跑 · NVIDIA |
+| --- | --- | --- | --- | --- |
+| ResNet50（FAIR） | 256 / FP32 | A800 [2,655.6](results/epoch-efficiency-fair-a800.json)（1.000×） | C500 [2,360.3](results/epoch-efficiency-fair-c500.json)（1.125×） | A800 [3,063.9](results/epoch-efficiency-fair-author.json)（0.867×） |
+| YOLOX-S | 64 / AMP | A800 [584.3](results/epoch-efficiency-yolox-a800.json)（1.000×） | C500 [903.0](results/epoch-efficiency-yolox-c500.json)（0.647×） | A800 [571.7](results/epoch-efficiency-yolox-author.json)（1.022×） |
+| YOLO26s 检测 | 128 / AMP | A800 [627.9](results/epoch-efficiency-detect-a800.json)（1.000×） | C500 [790.1](results/epoch-efficiency-detect-c500.json)（0.795×） | A100 [657.8](results/epoch-efficiency-detect-author.json)（0.955×） |
+| YOLO26s 分类 | 256 / AMP | A800 [547.9](results/epoch-efficiency-classify-a800.json)（1.000×） | C500 [646.9](results/epoch-efficiency-classify-c500.json)（0.847×） | A100 [564.6](results/epoch-efficiency-classify-author.json)（0.970×） |
+| DETR R50 | 32 / FP32 | A800 [5,602.3](results/epoch-efficiency-detr-a800.json)（1.000×） | C500 [4,768.1](results/epoch-efficiency-detr-c500.json)（1.175×） | A800 [3,307.2](results/epoch-efficiency-detr-author.json)（1.694×） |
+
+<!-- efficiency:end -->
+
+**表中速度比怎么算？** 每张卡先合并重叠的训练计算内核时间，再将四张卡的时间相加。读文件、CPU 解码和预处理、等数据、多卡通信、单独的内存复制、验证和存盘都排除在外。以 FAIR ResNet50 为例，C500 的速度比为 `2,655.6 ÷ 2,360.3 ≈ 1.125×`。A800 与自己的实测时间相除得到 `1.000×`，即使训练中有损耗，这个比值也仍然为 1。
+
+**怎样按 FP32 算力比较？** 先在各卡上运行相同的 FP32 矩阵乘测试，再用 A100 的实测吞吐作统一标尺。`A100 等效卡秒 = 实测训练计算卡秒 ×（该卡矩阵乘吞吐 ÷ A100 矩阵乘吞吐）`。FAIR 每轮的 A800 折合 **2,662.2** A100 卡秒，C500 折合 **3,661.3** A100 卡秒。若两端完成相同的有效运算量，C500 相对自身矩阵乘吞吐的利用率约为 A800 的 **72.7%**（`2,662.2 ÷ 3,661.3`）。绝对利用率还需训练的有效 FLOPs，AMP 任务还需按实际运算精度校准。[校准数据与完整算例](results/epoch-efficiency.md#按-fp32-矩阵乘吞吐折算)
+
 ## FAIR 与 Megvii 复跑进度
 
 **截至 2026-11-29（北京时间）**。YOLOX-S 修复配方使用全局 batch 64、AMP，共 300 轮。A800 四卡复跑使用 UP-MultiVendor `ef2cdfc`，从头训练，首次 COCO 验证在第 10 轮结束时进行。
