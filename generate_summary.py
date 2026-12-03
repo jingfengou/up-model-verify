@@ -25,15 +25,11 @@ def read_json(path):
 def cell(run, official):
     if run["status"] != "verified":
         return STATUS[run["status"]]
-    baseline, value = official["score"], run["score"]
+    value = run["score"]
     if run["images"] != official["images"] or not 0 <= value <= 100:
         raise ValueError(f"Invalid validation result: {run}")
-    delta = value - baseline
-    relative = delta / baseline * 100
     unit = " AP" if official["unit"] == "AP" else "%"
-    gap_unit = " AP" if unit == " AP" else " 个百分点"
-    verdict = "通过" if abs(relative) <= 5 else "超出 5%"
-    return f"{value:.3f}{unit}（{delta:+.3f}{gap_unit} / {relative:+.2f}%，{verdict}）"
+    return f"{value:.3f}{unit}"
 
 
 def make_table():
@@ -42,13 +38,13 @@ def make_table():
     if any(set(runs) != set(official) for runs in measured):
         raise ValueError("Platform receipts and official task IDs do not match")
     lines = [
-        "| 模型 | 数据集与指标 | 官方配置 | 官方精度 | 改版 UP · NVIDIA A100/A800 | 改版 UP · 沐曦 C500 | 作者源码复跑 |",
-        "| --- | --- | --- | --- | --- | --- | --- |",
+        "| 模型 | 数据集与指标 | 官方精度 | UP · NVIDIA A100/A800 | UP · 沐曦 C500 | 作者源码 |",
+        "| --- | --- | ---: | ---: | ---: | ---: |",
     ]
     for task, spec in official.items():
         unit = " AP" if spec["unit"] == "AP" else "%"
         columns = [
-            f"**{spec['model']}**", spec["dataset"], spec["recipe"], f"**{spec['score']}{unit}**",
+            f"**{spec['model']}**", spec["dataset"], f"**{spec['score']}{unit}**",
             *(cell(runs[task], spec) for runs in measured),
         ]
         lines.append("| " + " | ".join(columns) + " |")
