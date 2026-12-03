@@ -65,7 +65,9 @@ class EpochKernelTimer:
 
         self.torch = torch
         self.size = epoch_size
-        self.rank = torch.distributed.get_rank()
+        self.rank = (
+            torch.distributed.get_rank() if torch.distributed.is_initialized() else 0
+        )
         self.device = torch.cuda.current_device()
         self.root = (
             Path(output_root or os.environ["UP_FAIR_OUTPUT_ROOT"]) / "gpu-timing"
@@ -87,9 +89,9 @@ class EpochKernelTimer:
             )
             self.profiler.start()
 
-    def finish(self, step):
+    def finish(self, step, *, flush=False):
         end_epoch = (step + 1) % self.size == 0
-        if step - self.first + 1 < 16 and not end_epoch:
+        if step - self.first + 1 < 16 and not (end_epoch or flush):
             return
         self.torch.cuda.synchronize()
         self.profiler.stop()

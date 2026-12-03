@@ -1,0 +1,15 @@
+[submodule "vendor/UP-MultiVendor"]
+	path = vendor/UP-MultiVendor
+	url = https://github.com/jingfengou/UP-MultiVendor.git
+[submodule "vendor/yolo26-detect"]
+	path = vendor/yolo26-detect
+	url = https://github.com/ultralytics/ultralytics.git
+	shallow = true
+[submodule "vendor/yolo26-classify"]
+	path = vendor/yolo26-classify
+	url = https://github.com/ultralytics/ultralytics.git
+	shallow = true
+[submodule "vendor/detr"]
+	path = vendor/detr
+	url = https://github.com/facebookresearch/detr.git
+	shallow = true

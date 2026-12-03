@@ -1,10 +1,24 @@
-# UP 模型精度验证
+# UP 模型精度与训练效率
 
-使用模型作者的公开配方，对比改版 UP 在 NVIDIA A100/A800 和沐曦 C500 上训练所得的精度，并记录作者源码复跑结果。覆盖四个模型家族、五项任务。
+在同一套 UP 训练代码上复现四个模型、五项任务。`run.py` 读取实验 YAML，模型、数据处理和评估指标由其中的 UP 配方指定。
 
-## 精度对比
+## 安装与运行
 
-下表汇总截至 **2026-11-29（北京时间）** 的 10 组已完训改版 UP 主结果和 5 项作者源码复跑结果。分类评估使用 ImageNet-1K val 的 50,000 张图，检测评估使用 COCO val2017 的 5,000 张图。ResNet50（FAIR）按训练验证的最高 Top-1 选取 checkpoint。YOLOX-S、YOLO26s 和改版 UP 的 DETR 采用训练选中的最佳 checkpoint。DETR 作者源码采用 150 轮的末轮 checkpoint。
+在 Linux 的 CUDA 开发环境（A100/A800）或 MACA 3.8.1.3 开发环境（C500，自带厂商 PyTorch）执行。先在所选 [YAML](configs/) 中填写本机数据、权重路径和 `platform`。[数据目录与权重](configs/README.md)
+
+```bash
+git clone --recurse-submodules https://github.com/jingfengou/up-model-verify.git
+cd up-model-verify
+python3.12 -m venv --system-site-packages .venv
+source .venv/bin/activate
+bash install.sh nvidia                            # C500 改用 metax_cuda
+python run.py configs/resnet50-fair.yaml           # 精度
+python run.py configs/resnet50-fair-efficiency.yaml # 效率
+```
+
+五项任务都用 `python run.py <配置文件>`。`experiment: accuracy` 跑完整训练，填 `checkpoint` 可单独评测。改为 `experiment: efficiency` 即测训练 GPU 时间，默认前 10 轮。结果写入 YAML 的 `output` 目录。
+
+## 精度结果
 
 <!-- accuracy:start -->
 
@@ -18,13 +32,9 @@
 
 <!-- accuracy:end -->
 
-单元格依次给出精度、绝对差和相对差。相对差 = `(实测 − 官方) / 官方 × 100%`，验收阈值为绝对相对差 ≤ 5%。[完整官方配置、出处和实跑差异](results/recipes.md)
-
-YOLOX-S 的 NVIDIA 主结果取修复配方在 A800（8×8）从头训练的最佳权重，达到 **39.345 AP**；C500 修复配方使用 4×16 从头训练，最佳权重为第 292 轮的 **39.406 AP**。两组均达到官方精度 5% 误差要求。上一版 A100 的 37.615 AP 和旧 C500 的 37.717 AP 仍保留于平台历史记录。YOLOX-S 作者源码对最佳权重独立验证后，用 pycocotools 对同一份 COCO 预测重算得到 **40.630 AP**。YOLO26s 检测作者源码的 **47.308 AP** 来自同一份完整预测的双评估器复核。ResNet50 的历史 MSRA 配方和复验见[历史结果](results/recipes.md#resnet50-msra-历史复验)。
+分类报告 ImageNet-1K Top-1，检测报告 COCO AP50:95。相对误差以官方精度为分母，验收阈值为 ±5%。[配方与结果出处](results/recipes.md) · [权重索引](results/artifacts.md)
 
 ## 训练效率
-
-每格列出四张 GPU 每轮合计的计算卡秒，取十轮平均。括号内是相对同任务改版 UP A800 的速度比。三组实现使用相同的训练精度和全局 batch。
 
 <!-- efficiency:start -->
 
@@ -38,46 +48,4 @@ YOLOX-S 的 NVIDIA 主结果取修复配方在 A800（8×8）从头训练的最�
 
 <!-- efficiency:end -->
 
-**表中速度比怎么算？** 每张卡先合并重叠的训练计算内核时间，再将四张卡的时间相加。读文件、CPU 解码和预处理、等数据、多卡通信、单独的内存复制、验证和存盘都排除在外。以 FAIR ResNet50 为例，C500 的速度比为 `2,655.6 ÷ 2,360.3 ≈ 1.125×`。A800 与自己的实测时间相除得到 `1.000×`，即使训练中有损耗，这个比值也仍然为 1。
-
-**怎样按各卡算力比较？** 用同任务的原始速度比除以两卡在同一精度、同一运算下的吞吐比。FAIR 的 C500 原始速度为 A800 的 **1.125×**。按正睿列出的 FP32 矩阵 30 与 NVIDIA 的 19.5 计算，相对效率为 **73.1%**；按两台实卡的严格 FP32 矩阵乘校准则为 **72.7%**。三项 AMP 训练按两台实卡的 FP32 矩阵乘速度折算，YOLOX-S、YOLO26s 检测和分类分别为 **41.8%、51.4%、54.7%**。表 3 同列 FP32 和 FP16 规格口径。实跑 C500 料号的原厂逐精度峰值仍待核实。[原始实验、硬件算力与五项训练效率三表](results/epoch-efficiency.md)
-
-## FAIR 与 Megvii 复跑进度
-
-**截至 2026-11-29（北京时间）**。YOLOX-S 修复配方使用全局 batch 64、AMP，共 300 轮。A800 四卡复跑使用 UP-MultiVendor `ef2cdfc`，从头训练，首次 COCO 验证在第 10 轮结束时进行。
-
-| 任务 | 实现与平台 | 当前轮次 | 阶段最佳 | 预计完成（北京时间） |
-| --- | --- | --- | --- | --- |
-| YOLOX-S · 修复配方 | 原生 UP · A800（8×8） | 300 / 300 | 39.345 AP（第 300 轮） | 已完成，11 月 28 日 20:22 |
-| YOLOX-S · 修复配方 | 原生 UP · A800（4×16） | 82 / 300（27.1%） | 29.404 AP（第 80 轮） | 约 11 月 30 日 15:48 |
-| YOLOX-S · 修复配方 | 原生 UP · 沐曦 C500（4×16） | 300 / 300 | 39.406 AP（第 292 轮） | 已完成，11 月 29 日 09:12 |
-| ResNet50 · FAIR | 改版 UP · A800（4×64） | 90 / 90 | 75.448% Top-1（第 90 轮） | 已完成 |
-| ResNet50 · FAIR | 改版 UP · 沐曦 C500（4×64） | 90 / 90 | 75.432% Top-1（第 85 轮） | 已完成 |
-| ResNet50 · FAIR | Torch7 源码 · A800（4×64） | 90 / 90 | 75.746% Top-1（第 88 轮） | 已完成，11 月 26 日 00:15 |
-| YOLOX-S · Megvii 配方 | 原生 UP · A100（4×16） | 300 / 300 | 37.615 AP（第 299 轮） | 已完成，11 月 26 日 22:40 |
-| YOLOX-S · Megvii 配方 | 原生 UP · 沐曦 C500（4×16） | 300 / 300 | 37.717 AP（第 300 轮） | 已完成，11 月 26 日 23:36 |
-| YOLOX-S · Megvii 配方 | Megvii 源码 · A800（4×16） | 300 / 300 | 40.630 AP（第 293 轮） | 已完成，11 月 25 日 20:33 |
-
-三份旧 YOLOX-S 最佳权重在同一 Megvii 评估器上分别得到 **37.793 AP**（A100 训练）、**37.908 AP**（C500 训练）和 **40.636 AP**（源码训练）。[逐轮差距与修复内容](results/recipes.md#yolox-s-统一评测与修复) · [训练与验证归档](results/artifacts.md#yolox-s-统一评测与修复)
-
-## 评估环境
-
-| 平台 | GPU | 运行环境 |
-| --- | --- | --- |
-| NVIDIA | A100-SXM4-40GB、A800-SXM4-80GB | Python 3.12.3，PyTorch 2.10.0+cu126 |
-| 沐曦 | MetaX C500 64 GB | Python 3.12.11，PyTorch 2.10.0+metax3.8.1.0，MACA 3.8.1.3 |
-
-## 验证与复现
-
-- [运行验证](verification/README.md) 提供五项任务的权重复验命令，也支持用归档预测离线重算 COCO AP。
-- [NVIDIA](cuda/results.json)、[C500](mx-c500/results.json) 和[作者源码](author-source/results.json) 的记录包含评估范围、原始指标与 checkpoint SHA-256。[归档路径与取件方法](results/artifacts.md)
-- ResNet50（FAIR）的单批 GPU 计算、卷积反向和 BN 反向耗时已在 A100、A800 和 C500 上测量。[训练效率与源码对照](results/resnet50-fair-efficiency.md)
-
-在不加载模型的情况下，可以重建或校验首页的精度表。
-
-```sh
-python generate_summary.py
-python generate_summary.py --check
-```
-
-首页汇总与分平台目录的组织方式参考 [model-verify](https://github.com/xumy1995/model-verify/tree/120d9af31fb022ccec71f1060eee892491341ca1)。
+数值为四卡每轮 GPU 计算卡秒，取前十轮平均，排除 CPU 读数、多卡通信和验证。括号内为同任务 UP A800 卡秒除以本组卡秒，A800 自比为 1。按算力折算时，再除以两卡的同口径算力比。[原始实验、FP32 / FP16 算力及折算结果](results/epoch-efficiency.md)

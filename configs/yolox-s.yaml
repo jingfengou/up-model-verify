@@ -1,0 +1,8 @@
+experiment: accuracy
+recipe: ../vendor/UP-MultiVendor/configs/benchmarks/three_vendor/yolox_s_megvii_aligned.yaml
+platform: nvidia  # C500: metax_cuda
+gpus: 4
+checkpoint: null  # Train the full recipe, or set a UP checkpoint to evaluate.
+mounts:
+  coco: ../data/coco
+output: ../outputs/yolox-s

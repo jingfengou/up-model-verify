@@ -1,0 +1,8 @@
+experiment: efficiency
+recipe: ../vendor/UP-MultiVendor/configs/benchmarks/reference_aligned/resnet50_fair_native.yaml
+platform: nvidia  # C500: metax_cuda
+gpus: 4
+epochs: 10
+paths:
+  UP_IMAGENET_ROOT: ../data/imagenet
+output: ../outputs/resnet50-fair

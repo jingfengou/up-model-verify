@@ -26,8 +26,7 @@ def fp32(path):
     return 2 * row["n"] ** 3 / (median(row["ms"]) * 1e9)
 
 
-def summarize(root, capacity, reference, epoch_size=5005):
-    epochs, ranks = 10, 4
+def timing_summary(root, epoch_size, epochs, ranks):
     seconds = [[0.0] * ranks for _ in range(epochs)]
     for rank in range(ranks):
         totals = [0] * epochs
@@ -72,7 +71,6 @@ def summarize(root, capacity, reference, epoch_size=5005):
                 raise ValueError(f"Invalid kernel counts: rank {rank}, epoch {i + 1}")
             seconds[i][rank] = total / 1e9
     raw = list(map(sum, seconds))
-    factor = fp32(capacity) / fp32(reference)
     return dict(
         epochs=epochs,
         steps_per_rank_per_epoch=epoch_size,
@@ -80,8 +78,16 @@ def summarize(root, capacity, reference, epoch_size=5005):
         raw_card_s_by_epoch=raw,
         total_measured_card_s=sum(raw),
         mean_card_s=mean(raw),
+    )
+
+
+def summarize(root, capacity, reference, epoch_size=5005):
+    result = timing_summary(root, epoch_size, 10, 4)
+    factor = fp32(capacity) / fp32(reference)
+    return dict(
+        result,
         fp32_factor=factor,
-        mean_a100_equivalent_card_s=mean(raw) * factor,
+        mean_a100_equivalent_card_s=result["mean_card_s"] * factor,
     )
 
 

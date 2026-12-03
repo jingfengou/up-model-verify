@@ -64,42 +64,6 @@ FP32 实测 SGEMM 列使用两台实卡的矩阵乘结果，矢量列使用矢�
 
 ### 运行代码与输入
 
-表 1 的链接是公开 UP 配方。十轮运行使用当时归档的源码和有效配置，在单独目录插入计时器，保留原学习率和增强调度。逐任务优化器、学习率和训练轮数见[配方表](recipes.md)。以下为 Linux 平台环境中的训练入口。`VERIFY` 是本仓库绝对路径；`COCO_ROOT`、`UP_IMAGENET_ROOT` 等指向本机数据。`PLATFORM` 为 `a800` 或 `c500`，`BACKEND` 分别为 `nvidia` 或 `metax_cuda`。归档训练快照、初始化权重和获准访问的 ImageNet 需要自行准备。
+按[首页](../README.md#安装与运行)安装环境，在[任务 YAML](../configs/) 中指定数据路径和 `experiment: efficiency`，运行 `python run.py configs/resnet50-fair-efficiency.yaml`。结果目录的 `gpu-timing/` 保存逐卡记录，`efficiency.json` 给出每轮卡秒和均值。
 
-- **FAIR（UP）**。预备目录包含归档 `source-v2.tar.gz`、`launch-native.sh` 及分阶段的 ImageNet 视图。以下运行已插桩的 UP 源码，传入四卡和实际逐卡 batch。[插桩代码](../verification/prepare_fair_epoch_timing.py)
-
-```bash
-python "$VERIFY/verification/prepare_fair_epoch_timing.py" "$ARCHIVE" "$DATA_STAGE" "$FRESH_RUN"
-export UP_IMAGENET_ROOT="$FRESH_RUN/imagenet" UP_FAIR_OUTPUT_ROOT="$FRESH_RUN/output"
-cd "$FRESH_RUN/source-v2"
-python -m up train --ng 4 --display 20 --config configs/benchmarks/reference_aligned/resnet50_fair_native.yaml --opts runtime.platform "$BACKEND" runtime.expected_world_size 4 dataset.train.batch_sampler.kwargs.batch_size 64 dataset.test.batch_sampler.kwargs.batch_size 64
-```
-
-- **YOLOX-S（UP）**。从归档导出本次修复版 YAML 与平台扩展，生成的 `source/` 是运行时的 Python 源码。有效 YAML 的 SHA-256 为 `221b652511d4db31a703f488356bf59b6acfd40721dd1a5eef03771cf329b2ad`。[准备脚本](../verification/prepare_yolox_epoch_timing.py)
-
-```bash
-python "$VERIFY/verification/prepare_yolox_epoch_timing.py" "$ARCHIVE" "$FRESH_RUN" "$PLATFORM"
-cd "$FRESH_RUN"
-export PYTHONPATH="$PWD/source${PYTHONPATH:+:$PYTHONPATH}" UP_COCO_ROOT="$COCO_ROOT"
-ln -s "$COCO_ROOT" coco
-python -m up train --ng 4 --launch pytorch --port 29637 --display 20 --config "$PWD/source/configs/benchmarks/three_vendor/yolox_s_megvii_aligned.yaml" --opts runtime.platform "$BACKEND"
-```
-
-- **YOLO26s 检测、分类及 DETR（UP）**。`TASK` 依次取 `detect`、`classify`、`detr`。准备脚本核验归档配方 SHA-256、训练步数与轮数，写入 `archived-train.yaml`。启动脚本需要与任务目录放在同一父目录；在已配好的 C500 容器里运行时设 `UP_INSIDE_C500=1`。路径须在实际执行训练的环境中可见。按任务设置归档 YAML 与启动脚本引用的数据、权重和源码变量。检测保留 Objects365 初始化，NVIDIA 去除旧的 `resume_model`。[准备脚本](../verification/stage_reference_epochs.py) · [实际训练入口及参数](../verification/train_reference_task.sh)
-
-```bash
-export UP_PYTHON="$(command -v python)"
-mkdir -p "$LANE"
-cp "$VERIFY/verification/train_reference_task.sh" "$LANE/"
-python "$VERIFY/verification/stage_reference_epochs.py" "$TASK" "$ARCHIVED_SOURCE" "$TRAIN_CONFIG" "$LANE/$TASK" "$ARCHIVED_RECIPE_SHA256"
-bash "$LANE/train_reference_task.sh" "$PLATFORM" "$TASK"
-```
-
-- **作者源码**。FAIR 在带归档 `input.json` 的运行目录执行 `python "$VERIFY/verification/run_torch7_epochs.py"`，使用四卡 Torch7 命令和 Nsight 的逐轮 NVTX 标记。YOLOX 和 DETR 的 `TASK` 分别改用 `yolox-author`、`detr-author`，按上一段插桩并运行，均在 A800。YOLO26 检测和分类使用 A100，在含该任务原始 `recipe.json` 的独立目录运行下列命令，分别设置固定版本源码 `YOLO26_DETECT_SOURCE` 或 `YOLO26_CLASSIFY_SOURCE`。检测还需 `COCO_YOLO_YAML` 与 `OBJECTS365_WEIGHTS`，分类需 `IMAGENET_ROOT`。两者都按原运行目录准备 `yolo11n.pt`（Ultralytics 的 AMP 检查权重）与 `recipe.json` 引用的模型文件，并导出训练所用的环境变量。分类还需 `CUBLAS_WORKSPACE_CONFIG=:4096:8`。数据和模型初始化遵循原配方。[FAIR](../verification/run_torch7_epochs.py) · [Megvii 与 Meta](../verification/stage_reference_epochs.py) · [Ultralytics 回调及精度设置](../verification/train_yolo_author.py)
-
-```bash
-# TASK=detect-author 或 classify-author；YOLO26_SOURCE 是该任务的固定源码目录
-PYTHONPATH="$YOLO26_SOURCE${PYTHONPATH:+:$PYTHONPATH}" python -m torch.distributed.run --standalone --nproc_per_node=4 "$VERIFY/verification/train_yolo_author.py" "$TASK"
-```
-
-训练数据与计时窗口见[回执汇总器](../verification/summarize_fair_epochs.py)和[计算内核计时器](../verification/epoch_kernel_timer.py)。仓库保留十轮每卡时间；原始逐内核跟踪与内部运行快照未随公开仓库分发。克隆项目后运行 `python generate_summary.py --check` 可校验首页汇总。
+表 1 的历史测量使用当时的代码快照。作者源码分别使用 [FAIR Torch7](../verification/run_torch7_epochs.py)、[Megvii / Meta](../verification/stage_reference_epochs.py) 和 [Ultralytics](../verification/train_yolo_author.py) 的训练入口。

@@ -1,0 +1,9 @@
+experiment: accuracy
+recipe: ../vendor/UP-MultiVendor/configs/benchmarks/reference_aligned/detr_r50.yaml
+platform: nvidia  # C500: metax_cuda
+gpus: 4
+checkpoint: null  # Train the full recipe, or set a UP checkpoint to evaluate.
+paths:
+  DETR_SOURCE: ../vendor/detr
+  COCO_ROOT: ../data/coco
+output: ../outputs/detr-r50
