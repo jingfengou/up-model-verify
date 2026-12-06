@@ -1,5 +1,5 @@
 experiment: accuracy
-recipe: ../vendor/UP-MultiVendor/configs/benchmarks/reference_aligned/resnet50_fair_native.yaml
+recipe: recipes/resnet50_fair_native.yaml
 platform: nvidia  # C500: metax_cuda
 gpus: 4
 checkpoint: null  # Train the full recipe, or set a UP checkpoint to evaluate.

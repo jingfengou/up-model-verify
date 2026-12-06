@@ -1,6 +1,6 @@
 -r vendor/UP-MultiVendor/requirements/runtime.txt
 -r vendor/UP-MultiVendor/requirements/yolo26.txt
 packaging
-setuptools>=64,<82
+setuptools>=64,<81
 wheel
 ninja

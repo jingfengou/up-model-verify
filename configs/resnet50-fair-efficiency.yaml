@@ -1,5 +1,5 @@
 experiment: efficiency
-recipe: ../vendor/UP-MultiVendor/configs/benchmarks/reference_aligned/resnet50_fair_native.yaml
+recipe: recipes/resnet50_fair_native.yaml
 platform: nvidia  # C500: metax_cuda
 gpus: 4
 epochs: 10
