@@ -70,7 +70,12 @@ def run(config_path, up_root=UP):
     from up.utils.general.yaml_loader import load_yaml
 
     recipe = load_yaml(str(recipe_path))
-    recipe["runtime"].update(platform=config["platform"], expected_world_size=gpus)
+    runtime = recipe["runtime"]
+    expected = runtime.get("expected_world_size")
+    if expected is not None and gpus != expected:
+        raise ValueError(f"This recipe requires {expected} processes; requested {gpus}")
+    runtime.setdefault("expected_world_size", gpus)
+    runtime["platform"] = config["platform"]
     saver = recipe["saver"]
     if "type" in saver:
         saver = saver["kwargs"]["save_cfg"]
