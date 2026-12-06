@@ -1,9 +1,14 @@
 __pycache__/
 *.py[cod]
 .venv/
+/.venv-*/
 /data/
 /weights/
 /outputs/
+/runs/
+/downloads/
+/torch/
+/.prepare.lock
 *.pth
 *.pt
 *.onnx

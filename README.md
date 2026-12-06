@@ -1,22 +1,24 @@
 # UP 模型精度与训练效率
 
-在同一套 UP 训练代码上复现四个模型、五项任务。`run.py` 读取实验 YAML，模型、数据处理和评估指标由其中的 UP 配方指定。
+用 UP-MultiVendor 复现 ResNet50、YOLOX-S、YOLO26s 和 DETR R50 的五项分类与检测实验。训练配方、精度记录和计时工具都在本仓库。`vendor/UP-MultiVendor` 是固定版本的 Git 子模块，递归克隆时会一起下载。
 
 ## 安装与运行
 
-在 Linux 的 CUDA 开发环境（A100/A800）或 MACA 3.8.1.3 开发环境（C500，自带厂商 PyTorch）执行。先在所选 [YAML](configs/) 中填写本机数据、权重路径和 `platform`。[数据目录与权重](configs/README.md)
+在 Linux 上进入显卡对应的开发环境，使用该环境的 Python 创建任务虚拟环境。`PLATFORM` 填 UP 的平台注册名，`TASK` 选择实验。新增显卡需先在 UP 接入运行时和任务所需的算子。[新平台接入指南](https://github.com/jingfengou/UP-MultiVendor/blob/main/docs/platform/ADDING_VENDOR.md) · [NVIDIA、沐曦实验环境](results/main-experiments.md#安装与运行)
 
 ```bash
-git clone --recurse-submodules https://github.com/jingfengou/up-model-verify.git
+git -c core.autocrlf=false clone --recurse-submodules https://github.com/jingfengou/up-model-verify.git
 cd up-model-verify
-python3.12 -m venv --system-site-packages .venv
-source .venv/bin/activate
-bash install.sh nvidia                            # C500 改用 metax_cuda
-python run.py configs/resnet50-fair.yaml           # 精度
-python run.py configs/resnet50-fair-efficiency.yaml # 效率
+export PLATFORM="${PLATFORM:-nvidia}"  # nvidia / metax_cuda / cambricon_mlu / ascend_npu / 其他已注册平台
+TASK=yolox-s                           # resnet50 / yolox-s / yolo26-det / yolo26-cls / detr
+python -m venv --system-site-packages ".venv-$PLATFORM-$TASK"
+source ".venv-$PLATFORM-$TASK/bin/activate"
+bash scripts/main_experiment.sh install "$TASK"
+bash scripts/main_experiment.sh prepare "$TASK"
+bash scripts/main_experiment.sh run "$TASK" accuracy --ng 4
 ```
 
-五项任务都用 `python run.py <配置文件>`。`experiment: accuracy` 跑完整训练，填 `checkpoint` 可单独评测。改为 `experiment: efficiency` 即测训练 GPU 时间，默认前 10 轮。结果写入 YAML 的 `output` 目录。
+`prepare` 下载所选任务的数据和初始权重。两项分类任务需要有 ImageNet-1K 访问权限，首次下载前运行 `hf auth login`。已有数据时也可直接填写实验 YAML，从 `python run.py configs/resnet50-fair.yaml` 启动。[数据与权重目录](configs/README.md) · [四卡主实验、独立评分与效率测量](results/main-experiments.md)
 
 ## 精度结果
 
@@ -31,6 +33,8 @@ python run.py configs/resnet50-fair-efficiency.yaml # 效率
 | **DETR R50** | COCO · AP50:95 | BS 32，AdamW / 1e-4（骨干 1e-5），150 轮，FP32 | **39.5 AP** | 39.514 AP（+0.014 AP / +0.04%，通过） | 39.628 AP（+0.128 AP / +0.32%，通过） | 39.819 AP（+0.319 AP / +0.81%，通过） |
 
 <!-- accuracy:end -->
+
+本表 YOLOX-S 的 A800 结果为 8×8 的 39.345 AP。四卡主实验使用 4×16，结果为 39.336 AP。[四卡训练精度](results/main-experiments.md)
 
 分类报告 ImageNet-1K Top-1，检测报告 COCO AP50:95。相对误差以官方精度为分母，验收阈值为 ±5%。[配方与结果出处](results/recipes.md) · [权重索引](results/artifacts.md)
 
@@ -49,3 +53,5 @@ python run.py configs/resnet50-fair-efficiency.yaml # 效率
 <!-- efficiency:end -->
 
 数值为四卡每轮 GPU 计算卡秒，取前十轮平均，排除 CPU 读数、多卡通信和验证。括号内为同任务 UP A800 卡秒除以本组卡秒，A800 自比为 1。按算力折算时，再除以两卡的同口径算力比。[原始实验、FP32 / FP16 算力及折算结果](results/epoch-efficiency.md)
+
+计时器通过 CUDA 兼容接口采集设备内核耗时。其他设备接口需在计时器中接入对应的 profiler。[计时器实现](verification/epoch_kernel_timer.py)
