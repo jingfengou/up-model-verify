@@ -12,6 +12,20 @@ C500 括号内的相对精度差 = `(C500 − 改版 UP NVIDIA) / 改版 UP NVID
 
 ## 训练效率
 
+### 当前结果 · C500 相对作者源码
+
+相对效率（%）= 65 × 同窗口作者源码 NVIDIA 每步 GPU 计算耗时 ÷ UP C500 每步 GPU 计算耗时。折算采用 NVIDIA 19.5、C500 30 TFLOP/s 的 FP32 矩阵峰值。低于 60% 记为效率预警。
+
+| 任务 | 作者源码参照 | 每卡 GPU ms/步（作者 / C500） | C500 相对效率 | 四卡计时窗口 |
+| --- | --- | ---: | ---: | --- |
+| FAIR ResNet50 | A800 | 153.04 / 117.90 | 84.38% | 前十轮 |
+| YOLOX-S | A800 | 77.29 / 122.09 | 41.15% | 前十轮 |
+| YOLO26s 检测 | A100 | 177.77 / 213.54 | 54.11% | 优化前十轮 |
+| YOLO26s 分类 | A100 | 28.20 / 32.31 | 56.72% | 前十轮 |
+| DETR R50 | A800 | 223.437 / 222.643 | **65.23%** | 修复后首轮计时，3,696 步 |
+
+DETR 使用 FP32 张量，AMP 关闭，仅允许卷积 TF32。旧版关闭卷积 TF32，C500 同窗口为 323.521 ms/步。修复版 150 轮 AP 待复评，页首精度来自原版完整训练。YOLO26s 检测另以官方 A800 同一首轮的 187.145 ms 为参照，八项改写使 C500 从 213.296 降至 182.474 ms，效率从 57.03% 升至 66.66%。[DETR 复测](https://app.notion.com/p/42da6486ce2d81d8b7f7e4dee4092c8e) · [YOLO26s 复测](https://app.notion.com/p/42da6486ce2d81b690b0e783eefbb045)
+
 ### 表 1　原始实验记录（GPU 卡秒/轮）
 
 每轮累加四张卡的训练计算时间，取前十轮均值。计时排除 CPU 读盘与预处理、卡间通信、独立内存复制、验证和保存。
@@ -39,7 +53,7 @@ C500 括号内的相对精度差 = `(C500 − 改版 UP NVIDIA) / 改版 UP NVID
 
 NVIDIA 的 19.5 是 CUDA Core FP32 峰值，严格 FP32 矩阵乘也用这条路径。C500 取正睿整机规格，实测板型的分项峰值待沐曦确认。FP16、BF16、TF32 矩阵按稠密规格比较，正睿未注明稀疏性和累加精度。[A100 白皮书](https://images.nvidia.com/aem-dam/en-zz/Solutions/data-center/nvidia-ampere-architecture-whitepaper.pdf) · [A800 规格](https://www.deepbaytech.com/images/nvidia-a800-datasheet-nvidia-a4-2521686-zhCN.pdf) · [正睿 C500 规格](https://www.zrway.com/api/product/getFeatureModule/?sku=1004895)
 
-### 表 3　C500 相对 A800 的训练效率（A800 = 100%）
+### 表 3　历史对照 · 相同 UP 实现在两平台的前十轮效率（UP A800 = 100%）
 
 | 任务 | 训练精度 | 速度比 C500/A800 | 按 FP32 矩阵 | 按 FP32 矢量 | 按 FP16 矩阵 |
 | --- | --- | ---: | ---: | ---: | ---: |

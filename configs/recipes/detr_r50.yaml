@@ -14,11 +14,12 @@ runtime: &runtime
   rank_init: true
   random_seed: 42
   audit_recipe: true
-  # Keep both DNN and matrix products in the reference FP32 policy.
+  # Official DETR uses FP32 tensors, permits TF32 convolutions and keeps GEMMs in FP32.
   dnn:
     benchmark: false
     deterministic: false
     allow_tf32: false
+    conv_allow_tf32: true
   ddp:
     broadcast_buffers: true
 dataset:
