@@ -1,0 +1,29 @@
+{
+  "epochs": 2,
+  "steps_per_rank_per_epoch": 5005,
+  "per_rank_s": [
+    [
+      536.118584608,
+      538.720671388,
+      538.643901296,
+      537.701579576
+    ],
+    [
+      536.044429016,
+      538.29612854,
+      538.6596594,
+      537.748904852
+    ]
+  ],
+  "raw_card_s_by_epoch": [
+    2151.184736868,
+    2150.749121808
+  ],
+  "total_measured_card_s": 4301.933858676,
+  "mean_card_s": 2150.966929338,
+  "task": "fair",
+  "platform": "ascend_910b2c",
+  "column": "ascend_910b2c",
+  "up_commit": "809af05c84a370d6d453a4458364ea14d807cb6a",
+  "recipe": "configs/recipes/resnet50_fair_native.yaml"
+}
